@@ -13,6 +13,9 @@ The onboarding skill checks these for you.
 ## Get started
 
 ```sh
+# SSH
+git clone git@github.com:nazar-gavrylyk/craft-home.git && cd craft-home
+# HTTPS
 git clone https://github.com/nazar-gavrylyk/craft-home.git && cd craft-home
 ```
 

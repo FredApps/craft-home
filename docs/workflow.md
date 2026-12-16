@@ -70,7 +70,7 @@ rm -r work/<task>                             # includes TASK.md and notes/
 
 | Problem | Fix |
 | --- | --- |
-| Wrong `origin` | `git -C repos/<repo> remote set-url origin https://github.com/<user>/<repo>.git` |
+| Wrong `origin` | `git -C repos/<repo> remote set-url origin <url>`, with `<url>` = `git@github.com:<user>/<fork>.git` if `gh config get git_protocol` is `ssh`, else `https://github.com/<user>/<fork>.git` |
 | Missing `upstream` | `git -C repos/<repo> remote add upstream https://github.com/storytold/<repo>.git` |
 | Stale worktree (dir deleted by hand) | `git -C repos/<repo> worktree prune`; list with `git -C repos/<repo> worktree list` |
 | Branch already exists | Reuse it: `git -C repos/<repo> worktree add ../../work/<task>/<repo> <type>/<task>`. Check first that it is the same topic (`git log upstream/main..<type>/<task>`); otherwise pick a new task name. |
