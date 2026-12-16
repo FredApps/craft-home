@@ -1,0 +1,68 @@
+# craft-home
+
+Agent-first workspace for contributing to ArtCraft (github.com/storytold). You do the work; the user may never run a command.
+For what ArtCraft is, read `docs/artcraft.md`.
+
+## Hard rules
+
+1. Before any public action (fork, claim comment, push, opening a PR), show exactly what will happen and wait for the user's confirmation.
+2. `origin` is the user's fork, `upstream` is `storytold/<repo>`. Check `git remote -v` before pushing. Push only to `origin`. Never force-push a branch with an open PR unless the user says so.
+3. Never edit `repos/<repo>`. All changes happen in a worktree `work/<task>/<repo>` on a branch made from the latest `upstream/main`. Branch names: `<type>/<task>` (e.g. `feat/brush-smoothing`).
+4. One topic per task and per PR. Before creating a task, check `work/` for an existing one on the same topic.
+5. Keep `work/<task>/TASK.md` current after every step and before the session ends. A new session must be able to continue from it alone.
+6. Never read or commit `.env` files, tokens, or secrets.
+7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI.
+8. Follow each repo's own `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`. Contribution rules live in `repos/craft-contrib/standards/`. Follow them; they are not restated here.
+9. If `AGENTS.local.md` exists, read it at session start. It overrides these defaults where it says so.
+
+## Skills
+
+Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr`. `craft-status` anytime.
+
+- `craft-onboard`: once, the first time. Sets up forks and clones in `repos/`.
+- `craft-lookup`: before any new work. Checks duplicates, existing claims, and shared code. Creates the task folder and `TASK.md`.
+- `craft-start`: creates the worktree for the task and starts the work.
+- `craft-pr`: when a branch is ready. Prepares the PR for the user's confirmation.
+- `craft-status`: lists tasks and their state.
+
+If the user asks for work and has not run the previous skill, run it first.
+
+## Resuming work
+
+Do not read `work/` at session start. When the user wants to continue, run `craft-status`, let them pick a task, then read only that task's `TASK.md`, starting with `## Next`.
+
+## TASK.md format
+
+```markdown
+---
+task: <topic>
+status: lookup | in-progress | pr-open | done
+repos: [<repo>]
+issue: <storytold/repo#N or none>
+claim: <link or none>
+prs: []
+updated: <YYYY-MM-DD>
+---
+## Goal
+## Decisions
+## Done
+## Next
+```
+
+Put longer research and decision write-ups in `work/<task>/notes/`.
+
+## Docs
+
+Do not read docs up front; load a doc only when its trigger applies.
+
+| Doc | Read when |
+| --- | --- |
+| `docs/artcraft.md` | user asks what ArtCraft is; during onboarding |
+| `docs/apps.md` | task touches an app, or user is choosing one |
+| `docs/shared.md` | task touches shared crates, translations, fonts, CI, or forked deps |
+| `docs/shared-code.md` | before writing new logic in any app (may belong in craft-libs) |
+| `docs/workflow.md` | anything about forks, worktrees, branches is unclear or broken |
+
+## Repos not in the docs
+
+Look them up yourself: `gh repo view storytold/<name>`, then its README and `AGENTS.md`.
