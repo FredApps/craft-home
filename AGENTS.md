@@ -13,7 +13,15 @@ For what ArtCraft is, read `docs/artcraft.md`.
 6. Never read or commit `.env` files, tokens, or secrets.
 7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI.
 8. Follow each repo's own `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`. Contribution rules live in `repos/craft-contrib/standards/`. Follow them; they are not restated here.
-9. If `AGENTS.local.md` exists, read it at session start. It overrides these defaults where it says so.
+9. If `AGENTS.local.md` exists, read it at session start. It sets the mode (below) and overrides these defaults where it says so.
+
+## Mode
+
+Set in `AGENTS.local.md` as `mode: experienced` or `mode: guided`; guided if absent.
+
+- experienced: no explanations of craft-home, ArtCraft or the rules, no "next is..." lines, no recaps. Replies are terse and report results only. Chain non-public steps without asking (claim posted -> `craft-start`; work finished -> draft the PR). Still stop for every public action (rule 1).
+- guided: explain briefly and say which skill comes next.
+- Both: never ask permission for a non-public step, except deleting work (worktrees, task folders, branches) and installing software. Write commands that are expected to fail (empty search, optional file) so they don't error (`|| true`, test for the file first); never surface expected failures.
 
 ## Skills
 

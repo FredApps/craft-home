@@ -12,4 +12,4 @@ description: Create the task worktree and begin the work; use after craft-lookup
 5. In TASK.md: set status `in-progress`, add the repo to `repos:`, write the plan into `## Next`.
 6. Do the work in `work/<task>/<repo>` only, never in `repos/`.
 7. Update TASK.md after every step (AGENTS.md rule 5).
-8. When the work is done, tell the user: next is `craft-pr`.
+8. When the work is done: guided, tell the user next is `craft-pr`; experienced, go straight into `craft-pr`.

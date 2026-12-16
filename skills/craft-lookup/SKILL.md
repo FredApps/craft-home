@@ -7,10 +7,10 @@ description: Check for duplicates, existing claims and shared code, then create 
 
 1. Get the topic and target repo from the user.
 2. Check `work/` for an existing task on the same topic (AGENTS.md rule 4); if found, continue it instead.
-3. Search: `gh search issues --owner storytold --state open "<terms>"` and `gh search prs --owner storytold --state open "<terms>"`; try a few terms.
+3. Search: `gh search issues --owner storytold --state open "<terms>"` and `gh search prs --owner storytold --state open "<terms>"`; try a few terms (append `|| true` so empty results don't error).
 4. For matching issues, read `repos/craft-contrib/standards/claims.md` and check their claims.
 5. Do the shared-code check per `docs/shared-code.md`.
 6. Report: duplicates, claims, shared-code finding, and a recommendation (go / join existing / pick another).
 7. If go: create `work/<task>/TASK.md` from the template in AGENTS.md with status `lookup` and the findings.
 8. If the standards want a claim comment: draft it, show it, post with `gh issue comment` only after confirmation, record the link in `claim:`.
-9. Tell the user: next is `craft-start`.
+9. Guided: tell the user next is `craft-start`. Experienced: go straight into `craft-start`.

@@ -5,12 +5,12 @@ description: First-time setup of craft-home (tools, reference repo, first app fo
 
 # craft-onboard
 
-1. Explain in 2 sentences: craft-home is an agent-first workspace where you do the work and the user steers; then explain ArtCraft from `docs/artcraft.md`.
-2. Check `git --version`, `gh --version`, `gh auth status`, `git config user.name`, `git config user.email`.
-3. For anything missing, tell the user and offer to install or configure it; do so only after they agree.
-4. Clone the standards read-only (no fork): `gh repo clone storytold/craft-contrib repos/craft-contrib`.
-5. Show the apps from `docs/apps.md` and ask which one the user wants.
-6. Look for the user's existing fork and use it; fork only if none exists, after confirmation. Then clone. All per `docs/workflow.md` §1.
-7. Check its toolchain from its README/AGENTS.md (e.g. `cargo --version` for Rust); offer to install if missing.
-8. Offer to create `AGENTS.local.md` for personal overrides (e.g. "I open PRs myself").
-9. Tell the user: next, describe what you want to work on (runs `craft-lookup`).
+1. Ask: "New to this, or experienced?" Write `mode: guided` or `mode: experienced` into `AGENTS.local.md` (create it).
+2. Guided only: explain in 2 sentences that craft-home is an agent-first workspace where you do the work and the user steers, then explain ArtCraft from `docs/artcraft.md`.
+3. Check `git --version`, `gh --version`, `gh auth status`, `git config user.name`, `git config user.email`.
+4. For anything missing, say what and offer to install or configure it; do so only after the user agrees.
+5. Clone the standards read-only (no fork): `gh repo clone storytold/craft-contrib repos/craft-contrib`.
+6. Ask which app. Guided: show the apps from `docs/apps.md`. Experienced: just ask, no list.
+7. Look for the user's existing fork and use it; fork only if none exists, after confirmation. Then clone. All per `docs/workflow.md` §1.
+8. Check its toolchain from its README/AGENTS.md (e.g. `cargo --version` for Rust); offer to install if missing.
+9. Guided only: offer more `AGENTS.local.md` overrides (e.g. "I open PRs myself"), and tell the user: next, describe what you want to work on (runs `craft-lookup`).
