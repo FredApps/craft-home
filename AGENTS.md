@@ -25,12 +25,13 @@ Set in `AGENTS.local.md` as `mode: experienced` or `mode: guided`; guided if abs
 
 ## Skills
 
-Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr`. `craft-status` anytime.
+Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craft-review`. `craft-status` anytime.
 
 - `craft-onboard`: once, the first time. Sets up forks and clones in `repos/`.
 - `craft-lookup`: before any new work. Checks duplicates, existing claims, and shared code. Creates the task folder and `TASK.md`.
 - `craft-start`: creates the worktree for the task and starts the work.
 - `craft-pr`: when a branch is ready. Prepares the PR for the user's confirmation.
+- `craft-review`: when a PR has CI results or review comments to handle.
 - `craft-status`: lists tasks and their state.
 
 If the user asks for work and has not run the previous skill, run it first.
