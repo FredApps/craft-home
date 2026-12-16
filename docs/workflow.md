@@ -5,17 +5,26 @@ Branch = `<type>/<task>`. Worktree = `work/<task>/<repo>`. Confirm public action
 
 ## 1. Fork and clone
 
+Most users already have forks. Always look for one before forking; it may have a different name.
+
 ```sh
 gh api user --jq .login                          # <user>
-gh repo view <user>/<repo> >/dev/null 2>&1 || gh repo fork storytold/<repo> --clone=false
-gh repo clone <user>/<repo> repos/<repo>
+gh repo list <user> --fork --limit 1000 --json name,parent \
+  --jq '.[] | select(.parent.owner.login=="storytold" and .parent.name=="<repo>") | .name'   # <fork>
+```
+
+- Found: use it. No new fork.
+- Not found: confirm with the user (rule 1), then `gh repo fork storytold/<repo> --clone=false`; `<fork>` = `<repo>`.
+
+```sh
+gh repo clone <user>/<fork> repos/<repo>
 git -C repos/<repo> remote -v
 ```
 
-- Fork only if the user has none (confirm first, rule 1).
 - `gh repo clone` of a fork adds the parent as `upstream` (`gh repo clone --help`).
-- Expected `remote -v`: `origin` = `<user>/<repo>`, `upstream` = `storytold/<repo>`.
+- Expected `remote -v`: `origin` = `<user>/<fork>`, `upstream` = `storytold/<repo>`.
 - If `origin` points at `storytold/*`: stop and tell the user.
+- A clone the user already has elsewhere is left alone; craft-home always uses its own clone in `repos/`. Branches are made from `upstream/main`, so an outdated fork is fine.
 
 ## 2. Start a task worktree
 
