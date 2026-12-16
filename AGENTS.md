@@ -25,12 +25,13 @@ Set in `AGENTS.local.md` as `mode: experienced` or `mode: guided`; guided if abs
 
 ## Skills
 
-Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craft-review`. `craft-status` anytime.
+Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craft-share` -> `craft-review`. `craft-status` anytime.
 
 - `craft-onboard`: once, the first time. Sets up forks and clones in `repos/`.
 - `craft-lookup`: before any new work. Checks duplicates, existing claims, and shared code. Creates the task folder and `TASK.md`.
 - `craft-start`: creates the worktree for the task and starts the work.
 - `craft-pr`: when a branch is ready. Prepares the PR for the user's confirmation.
+- `craft-share`: when PRs are ready for review: a message for Discord #dev-testing.
 - `craft-review`: when a PR has CI results or review comments to handle.
 - `craft-status`: lists tasks and their state.
 
@@ -50,6 +51,7 @@ repos: [<repo>]
 issue: <storytold/repo#N or none>
 claim: <link or none>
 prs: []
+shared: <YYYY-MM-DD or none>
 updated: <YYYY-MM-DD>
 ---
 ## Goal

@@ -12,4 +12,4 @@ description: Run checks, draft and open the pull request; use when the branch is
 5. Show the user: branch, commits, title, body, and the plan as future: "Will push `<branch>` to `origin` (`<user>/<fork>`) and open the PR on `storytold/<repo>`". Nothing public has happened yet; never claim it has. Ask once.
 6. Only after confirmation, in one step: push per `docs/workflow.md` §3, then `gh pr create --repo storytold/<repo> --head <user>:<branch> --title "<title>" --body-file work/<task>/notes/pr-body.md` (save the body there first). If `AGENTS.local.md` says the user opens PRs themselves, push after confirmation and give `https://github.com/storytold/<repo>/compare/main...<user>:<branch>` plus the draft instead.
 7. Report only what actually happened, verified (`git ls-remote origin <branch>`, the URL `gh pr create` printed).
-8. In TASK.md: add the PR URL to `prs:`, set status `pr-open`, update `## Next`. Experienced: end with the PR link only.
+8. In TASK.md: add the PR URL to `prs:`, set status `pr-open`, update `## Next`. Guided: suggest `craft-share` once the PR is open. Experienced: end with the PR link only.
