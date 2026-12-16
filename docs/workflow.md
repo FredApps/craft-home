@@ -1,0 +1,68 @@
+# Workflow: forks, worktrees, branches
+
+Paths are relative to the craft-home root. `<type>` is one of: feat, fix, docs, refactor, test, chore.
+Branch = `<type>/<task>`. Worktree = `work/<task>/<repo>`. Confirm public actions with the user first (AGENTS.md rule 1).
+
+## 1. Fork and clone
+
+```sh
+gh api user --jq .login                          # <user>
+gh repo view <user>/<repo> >/dev/null 2>&1 || gh repo fork storytold/<repo> --clone=false
+gh repo clone <user>/<repo> repos/<repo>
+git -C repos/<repo> remote -v
+```
+
+- Fork only if the user has none (confirm first, rule 1).
+- `gh repo clone` of a fork adds the parent as `upstream` (`gh repo clone --help`).
+- Expected `remote -v`: `origin` = `<user>/<repo>`, `upstream` = `storytold/<repo>`.
+- If `origin` points at `storytold/*`: stop and tell the user.
+
+## 2. Start a task worktree
+
+```sh
+git -C repos/<repo> fetch upstream
+git -C repos/<repo> worktree add ../../work/<task>/<repo> -b <type>/<task> upstream/main
+```
+
+- `-C` makes `repos/<repo>` the cwd, so `../../work/...` resolves to `<root>/work/...`. Parent dirs are created.
+- Base is `upstream/main`, never the fork's `main`.
+- Several repos in one task: repeat per repo, same `<task>`.
+
+## 3. Work and push
+
+```sh
+cd work/<task>/<repo>
+git remote -v                      # origin must be the fork
+git add -A && git commit -m "<message>"
+git push -u origin <type>/<task>   # sets tracking to origin
+```
+
+## 4. Update a branch
+
+```sh
+git -C work/<task>/<repo> fetch upstream
+git -C work/<task>/<repo> rebase upstream/main   # no PR open yet
+git -C work/<task>/<repo> merge upstream/main    # PR open: never rebase or force-push
+```
+
+Before a rebase of an already pushed branch with no PR, push needs `--force-with-lease`; confirm with the user.
+
+## 5. Cleanup (PR merged or closed; ask the user first)
+
+```sh
+git -C repos/<repo> worktree remove ../../work/<task>/<repo>
+git -C repos/<repo> branch -D <type>/<task>   # -d fails after squash merges
+rm -r work/<task>                             # includes TASK.md and notes/
+```
+
+`worktree remove` refuses if the tree is dirty; do not add `--force` without the user's OK. Optionally delete the remote branch: `git -C repos/<repo> push origin --delete <type>/<task>` (confirm first).
+
+## 6. Recovery
+
+| Problem | Fix |
+| --- | --- |
+| Wrong `origin` | `git -C repos/<repo> remote set-url origin https://github.com/<user>/<repo>.git` |
+| Missing `upstream` | `git -C repos/<repo> remote add upstream https://github.com/storytold/<repo>.git` |
+| Stale worktree (dir deleted by hand) | `git -C repos/<repo> worktree prune`; list with `git -C repos/<repo> worktree list` |
+| Branch already exists | Reuse it: `git -C repos/<repo> worktree add ../../work/<task>/<repo> <type>/<task>`. Check first that it is the same topic (`git log upstream/main..<type>/<task>`); otherwise pick a new task name. |
+| Worktree path already registered | `git worktree list`, then `worktree remove` or `prune` |
