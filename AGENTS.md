@@ -21,7 +21,7 @@ Set in `AGENTS.local.md` as `mode: experienced` or `mode: guided`; guided if abs
 
 - experienced: no explanations of craft-home, ArtCraft or the rules, no "next is..." lines, no recaps. Replies are terse and report results only. Chain non-public steps without asking (claim posted -> `craft-start`; work finished -> draft the PR). Still stop for every public action (rule 1).
 - guided: explain briefly and say which skill comes next.
-- Both: never ask permission for a non-public step, except deleting work (worktrees, task folders, branches) and installing software. Write commands that are expected to fail (empty search, optional file) so they don't error (`|| true`, test for the file first); never surface expected failures.
+- Both: never ask permission for a non-public step, except deleting work (worktrees, task folders, branches), installing software, and acting on PR reviews (the user picks what to fix or reply to; see `craft-review`). Write commands that are expected to fail (empty search, optional file) so they don't error (`|| true`, test for the file first); never surface expected failures.
 
 ## Skills
 
