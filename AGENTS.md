@@ -11,7 +11,7 @@ For what ArtCraft is, read `docs/artcraft.md`.
 4. One topic per task and per PR. Before creating a task, check `work/` for an existing one on the same topic.
 5. Keep `work/<task>/TASK.md` current after every step and before the session ends. A new session must be able to continue from it alone.
 6. Never read or commit `.env` files, tokens, or secrets.
-7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI.
+7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI. Run cargo with the shared build folder (`docs/workflow.md`, Build cache).
 8. Follow each repo's own `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`. Contribution rules live in `repos/craft-contrib/standards/`. Follow them; they are not restated here.
 9. If `AGENTS.local.md` exists, read it at session start. It sets the mode (below) and overrides these defaults where it says so.
 

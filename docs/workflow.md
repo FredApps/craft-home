@@ -37,6 +37,14 @@ git -C repos/<repo> worktree add ../../work/<task>/<repo> -b <type>/<task> upstr
 - Base is `upstream/main`, never the fork's `main`.
 - Several repos in one task: repeat per repo, same `<task>`.
 
+## Build cache
+
+- Run every `cargo` command in `work/<task>/<repo>` with `CARGO_TARGET_DIR=<craft-home>/.cache/target/<repo>`, an absolute path. `<craft-home>` is the folder holding `AGENTS.md` and `work/` (from a worktree, `git rev-parse --show-toplevel` gives the worktree, not craft-home).
+- Never add `.cargo/config.toml` or other files to the app repo for this.
+- All worktrees of one repo share that folder, so only changed crates recompile.
+- Cargo locks the folder: parallel builds of the same repo wait for each other.
+- Cleanup of a task does not delete the cache. To reclaim disk, `rm -rf .cache/target/<repo>` (ask the user first).
+
 ## 3. Work and push
 
 ```sh
@@ -63,6 +71,8 @@ git -C repos/<repo> worktree remove ../../work/<task>/<repo>
 git -C repos/<repo> branch -D <type>/<task>   # -d fails after squash merges
 rm -r work/<task>                             # includes TASK.md and notes/
 ```
+
+The shared build cache (`.cache/`) is kept.
 
 `worktree remove` refuses if the tree is dirty; do not add `--force` without the user's OK. Optionally delete the remote branch: `git -C repos/<repo> push origin --delete <type>/<task>` (confirm first).
 
