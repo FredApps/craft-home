@@ -36,6 +36,6 @@ Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard m
 - Your forks are cloned into `repos/` and never edited.
 - Each task gets `work/<task>/` with its own git worktree(s) and a `TASK.md`, so any new session can pick up where the last one stopped.
 - Nothing public (fork, comment, push, PR) happens without your confirmation.
-- Personal overrides go in `AGENTS.local.md` (gitignored).
+- `AGENTS.local.md` (gitignored) holds your mode (`guided` or `experienced`, asked at onboarding) and personal overrides.
 
 Status: early MVP, a personal project, not an official storytold repo.
