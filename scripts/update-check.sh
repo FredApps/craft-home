@@ -1,0 +1,47 @@
+#!/bin/sh
+# Tell the agent at session start whether craft-home has new commits on origin/main.
+# Usage: scripts/update-check.sh [--force | --decline]
+#   (none)     fetch at most once per 24h, print one line if an update is waiting
+#   --force    ignore the 24h throttle and fetch now
+#   --decline  remember the current origin/main so it is not announced again
+# <craft-home> is the MAIN checkout: found from this script's location, and if
+# that is a linked worktree, the main worktree. State: <craft-home>/.cache/update-check
+# (lines checked=<unix time>, declined=<sha>). Silent when there is nothing to say;
+# never fails or blocks (always exit 0, offline is fine).
+root=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd -P) || exit 0
+gitdir=$(git -C "$root" rev-parse --path-format=absolute --git-dir 2>/dev/null) || exit 0
+common=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
+[ "$gitdir" = "$common" ] || root=$(dirname "$common")
+state="$root/.cache/update-check"
+mkdir -p "$root/.cache" 2>/dev/null || exit 0
+checked=0 declined=
+if [ -f "$state" ]; then
+  checked=$(sed -n 's/^checked=//p' "$state")
+  declined=$(sed -n 's/^declined=//p' "$state")
+fi
+case "$checked" in ""|*[!0-9]*) checked=0 ;; esac
+save() { printf 'checked=%s\ndeclined=%s\n' "$checked" "$declined" > "$state" 2>/dev/null; }
+head=$(git -C "$root" rev-parse -q --verify origin/main 2>/dev/null)
+
+if [ "${1:-}" = "--decline" ]; then
+  declined=$head
+  save
+  exit 0
+fi
+
+now=$(date +%s)
+if [ "${1:-}" = "--force" ] || [ $((now - checked)) -ge 86400 ]; then
+  t=
+  command -v timeout >/dev/null 2>&1 && t="timeout 10"
+  GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=8" \
+    $t git -C "$root" fetch -q origin main </dev/null >/dev/null 2>&1
+  checked=$now
+  save
+  head=$(git -C "$root" rev-parse -q --verify origin/main 2>/dev/null)
+fi
+
+[ -n "$head" ] && [ "$head" != "$declined" ] || exit 0
+n=$(git -C "$root" rev-list --count HEAD..origin/main 2>/dev/null)
+case "$n" in ""|0|*[!0-9]*) exit 0 ;; esac
+echo "craft-home update available: $n new commit(s). Ask the user once: \"craft-home has updates ($n changes). Update now?\" Yes -> run craft-update. No -> run scripts/update-check.sh --decline."
+exit 0
