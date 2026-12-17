@@ -39,7 +39,7 @@ git -C repos/<repo> worktree add ../../work/<task>/<repo> -b <type>/<task> upstr
 
 ## Build cache
 
-- Never call `cargo` directly. From inside `work/<task>/<repo>`, run `<craft-home>/scripts/cargo.sh <args>` (e.g. `test -p <crate>`). It sets `CARGO_TARGET_DIR=<craft-home>/.cache/target/<repo>` and refuses to run outside a worktree.
+- Never call `cargo` directly. From inside any worktree of the repo (under `work/` or created by a harness elsewhere), run `<craft-home>/scripts/cargo.sh <args>` (e.g. `test -p <crate>`). It sets `CARGO_TARGET_DIR=<craft-home>/.cache/target/<repo>` (`<repo>` from the `upstream` remote) and refuses to run outside a worktree or in the main clone.
 - `<craft-home>` is the folder holding `AGENTS.md` and `work/`; from a worktree root the script is `../../../scripts/cargo.sh`.
 - Never add `.cargo/config.toml` or other files to the app repo for this.
 - All worktrees of one repo share that folder, so only changed crates recompile.
