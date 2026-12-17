@@ -5,7 +5,7 @@ description: First-time setup of craft-home (tools, reference repo, first app fo
 
 # craft-onboard
 
-1. Ask about software engineering experience (not ArtCraft experience), with three options: "New to coding / vibe coding", "Junior developer", "Experienced engineer". The first two mean `mode: guided`, the third `mode: experienced`. Write it into `AGENTS.local.md` (create it).
+1. Ask "What's your software engineering experience?" with exactly two options: "New to coding or junior" (`mode: guided`) and "Experienced engineer" (`mode: experienced`). Write the mode into `AGENTS.local.md` (create it).
 2. Guided only: explain in 2 sentences that craft-home is an agent-first workspace where you do the work and the user steers, then explain ArtCraft from `docs/artcraft.md`.
 3. Check `git --version`, `gh --version`, `gh auth status`, `git config user.name`, `git config user.email`.
 4. For anything missing, say what and offer to install or configure it; do so only after the user agrees.
