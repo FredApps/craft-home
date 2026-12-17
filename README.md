@@ -44,6 +44,7 @@ Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard m
 5. `craft-share`: when PRs are ready for review, writes the message for Discord #dev-testing.
 6. `craft-review`: when a PR has CI results or review comments, proposes fixes and replies.
 7. `craft-status`: lists your tasks and their state, any time.
+8. `craft-update`: updates craft-home itself from `origin/main`, after summarizing the changes for you.
 
 ## How it works
 

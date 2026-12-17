@@ -34,6 +34,7 @@ Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craf
 - `craft-share`: when PRs are ready for review: a message for Discord #dev-testing.
 - `craft-review`: when a PR has CI results or review comments to handle.
 - `craft-status`: lists tasks and their state.
+- `craft-update`: when craft-home has updates, or the user asks to update it.
 
 If the user asks for work and has not run the previous skill, run it first.
 
