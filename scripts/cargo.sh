@@ -11,7 +11,7 @@ gitdir=$(git rev-parse --path-format=absolute --git-dir)
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 [ "$gitdir" != "$common" ] ||
   { echo "cargo.sh: run inside a worktree, never in the main clone ($(pwd -P))" >&2; exit 2; }
-repo=$(git remote get-url upstream 2>/dev/null | sed 's|/*$||; s|.*[/:]||; s|\.git$||') || repo=
+repo=$(git remote get-url upstream 2>/dev/null | sed 's|/*$||; s|.*[/:]||; s|\.git$||')
 [ -n "$repo" ] || repo=$(basename "$(dirname "$common")")
 case "$repo" in ""|.|/) echo "cargo.sh: cannot determine <repo>" >&2; exit 2 ;; esac
 export CARGO_TARGET_DIR="$root/.cache/target/$repo"

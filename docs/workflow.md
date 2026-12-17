@@ -25,7 +25,7 @@ git -C repos/<repo> remote -v
 - `gh repo clone` of a fork adds the parent as `upstream` (`gh repo clone --help`).
 - Expected `remote -v`: `origin` = `<user>/<fork>`, `upstream` = `storytold/<repo>`.
 - If `origin` points at `storytold/*`: stop and tell the user.
-- Make local `main` track `upstream/main`, then fast-forward it (§2): `git -C repos/<repo> fetch upstream && git -C repos/<repo> branch -u upstream/main main`
+- Make local `main` track `upstream/main`, then fast-forward it (§2); fetch first: `git -C repos/<repo> fetch upstream && git -C repos/<repo> branch -u upstream/main main`
 - A clone the user already has elsewhere is left alone; craft-home always uses its own clone in `repos/`. Branches are made from `upstream/main`, so an outdated fork is fine.
 
 ## 2. Start a task worktree
@@ -46,7 +46,7 @@ git -C repos/<repo> worktree add ../../work/<task>/<repo> -b <type>/<task> upstr
 - Never call `cargo` directly. From inside any worktree of the repo (under `work/` or created by a harness elsewhere), run `<craft-home>/scripts/cargo.sh <args>` (e.g. `test -p <crate>`). It sets `CARGO_TARGET_DIR=<craft-home>/.cache/target/<repo>` (`<repo>` from the `upstream` remote) and refuses to run outside a worktree or in the main clone.
 - From a worktree under `work/<task>/<repo>` the script is `../../../scripts/cargo.sh`.
 - Never add `.cargo/config.toml` or other files to the app repo for this.
-- All worktrees of one repo share that folder, so only changed crates recompile.
+- All worktrees of one repo share that folder, so dependencies are built once; the repo's own crates still compile once per worktree.
 - Cargo locks the folder: parallel builds of the same repo wait for each other.
 - Cleanup of a task does not delete the cache. To reclaim disk, `rm -rf .cache/target/<repo>` (ask the user first).
 
@@ -62,7 +62,7 @@ git remote get-url upstream
 
 | Situation | Do |
 | --- | --- |
-| Not inside an app repo (e.g. the craft-home root) | Create our worktree per §2 |
+| Not inside an app repo: not a git repo, or no `upstream` remote, e.g. the craft-home root (there `git remote get-url upstream` failing is expected) | Create our worktree per §2 |
 | Inside the main clone `repos/<repo>` (git-dir == common-dir) | Don't edit it; create our worktree per §2 |
 | Inside a linked worktree whose `upstream` is `storytold/<repo>`, anywhere on disk | Adopt it |
 
@@ -105,7 +105,7 @@ rm -r work/<task>                             # includes TASK.md and notes/
 
 Only for worktrees under `work/`; see "Worktrees made by another tool". The shared build cache (`.cache/`) is kept.
 
-`worktree remove` refuses if the tree is dirty; do not add `--force` without the user's OK. Optionally delete the remote branch: `git -C repos/<repo> push origin --delete <type>/<task>` (confirm first).
+Run these in order and stop at the first failure: if `worktree remove` fails (dirty tree), tell the user and do not delete `work/<task>`; never add `--force` without the user's OK. Optionally delete the remote branch: `git -C repos/<repo> push origin --delete <type>/<task>` (confirm first).
 
 ## 6. Recovery
 
