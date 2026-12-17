@@ -42,6 +42,10 @@ If the user asks for work and has not run the previous skill, run it first.
 
 Do not read `work/` at session start. When the user wants to continue, run `craft-status`, let them pick a task, then read only that task's `TASK.md`, starting with `## Next`.
 
+## Updates
+
+At session start run `scripts/update-check.sh` (Claude Code runs it via a SessionStart hook and its output appears in context; don't run it twice then). If it prints a line, ask that one question first, before other work: yes -> `craft-update`; no -> `scripts/update-check.sh --decline`.
+
 ## TASK.md format
 
 ```markdown
