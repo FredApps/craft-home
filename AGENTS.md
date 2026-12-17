@@ -7,7 +7,7 @@ For what ArtCraft is, read `docs/artcraft.md`.
 
 1. Before any public action (fork, claim comment, push, opening a PR), show exactly what will happen and wait for the user's confirmation.
 2. `origin` is the user's fork, `upstream` is `storytold/<repo>`. Check `git remote -v` before pushing. Push only to `origin`. Never force-push a branch with an open PR unless the user says so.
-3. Never edit `repos/<repo>`. All changes happen in a worktree `work/<task>/<repo>` on a branch made from the latest `upstream/main`. Branch names: `<type>/<task>` (e.g. `feat/brush-smoothing`).
+3. Never edit `repos/<repo>`. All changes happen in a worktree: our own at `work/<task>/<repo>`, or one a tool (harness) created (`docs/workflow.md`, Worktrees made by another tool). Branches come from the latest `upstream/main`. Our branch names: `<type>/<task>` (e.g. `feat/brush-smoothing`); a tool's branch keeps its name.
 4. One topic per task and per PR. Before creating a task, check `work/` for an existing one on the same topic.
 5. Keep `work/<task>/TASK.md` current after every step and before the session ends. A new session must be able to continue from it alone.
 6. Never read or commit `.env` files, tokens, or secrets.
@@ -48,6 +48,7 @@ Do not read `work/` at session start. When the user wants to continue, run `craf
 task: <topic>
 status: lookup | in-progress | pr-open | done
 repos: [<repo>]
+worktrees: []   # absolute paths
 issue: <storytold/repo#N or none>
 claim: <link or none>
 prs: []
@@ -72,7 +73,7 @@ Do not read docs up front; load a doc only when its trigger applies.
 | `docs/apps.md` | task touches an app, or user is choosing one |
 | `docs/shared.md` | task touches shared crates, translations, fonts, CI, or forked deps |
 | `docs/shared-code.md` | before writing new logic in any app (may belong in craft-libs) |
-| `docs/workflow.md` | anything about forks, worktrees, branches is unclear or broken |
+| `docs/workflow.md` | anything about forks, worktrees, branches is unclear or broken, or you're in a worktree a tool created |
 
 ## Repos not in the docs
 

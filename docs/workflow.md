@@ -50,6 +50,32 @@ git -C repos/<repo> worktree add ../../work/<task>/<repo> -b <type>/<task> upstr
 - Cargo locks the folder: parallel builds of the same repo wait for each other.
 - Cleanup of a task does not delete the cache. To reclaim disk, `rm -rf .cache/target/<repo>` (ask the user first).
 
+## Worktrees made by another tool
+
+Tools (harnesses) create worktrees anywhere, on their own branch names. Detect where you are:
+
+```sh
+git rev-parse --show-toplevel
+git rev-parse --path-format=absolute --git-dir --git-common-dir   # equal = main clone
+git remote get-url upstream
+```
+
+| Situation | Do |
+| --- | --- |
+| Not inside an app repo (e.g. the craft-home root) | Create our worktree per §2 |
+| Inside the main clone `repos/<repo>` (git-dir == common-dir) | Don't edit it; create our worktree per §2 |
+| Inside a linked worktree whose `upstream` is `storytold/<repo>`, anywhere on disk | Adopt it |
+
+Adopt:
+- `git remote -v`: `origin` = user's fork, `upstream` = storytold (AGENTS.md rule 2). Then `git fetch upstream`.
+- No own commits (`git log upstream/main..HEAD` empty): `git merge --ff-only upstream/main`; if it fails, stop and tell the user.
+- Own commits, no PR open: `git rebase upstream/main`. PR open: `git merge upstream/main`.
+- Keep the tool's branch name; renaming can break the tool. Add the absolute worktree path to TASK.md `worktrees:`.
+
+State: TASK.md and notes always live in `<craft-home>/work/<task>/`, wherever the code is. Our worktree is `work/<task>/<repo>`; a tool's worktree is listed by path.
+
+Cleanup: never remove or move a worktree you didn't create (path outside `<craft-home>/work/`); tell the user the tool manages it.
+
 ## 3. Work and push
 
 ```sh
@@ -77,7 +103,7 @@ git -C repos/<repo> branch -D <type>/<task>   # -d fails after squash merges
 rm -r work/<task>                             # includes TASK.md and notes/
 ```
 
-The shared build cache (`.cache/`) is kept.
+Only for worktrees under `work/`; see "Worktrees made by another tool". The shared build cache (`.cache/`) is kept.
 
 `worktree remove` refuses if the tree is dirty; do not add `--force` without the user's OK. Optionally delete the remote branch: `git -C repos/<repo> push origin --delete <type>/<task>` (confirm first).
 
