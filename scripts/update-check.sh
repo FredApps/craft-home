@@ -43,5 +43,5 @@ fi
 [ -n "$head" ] && [ "$head" != "$declined" ] || exit 0
 n=$(git -C "$root" rev-list --count HEAD..origin/main 2>/dev/null)
 case "$n" in ""|0|*[!0-9]*) exit 0 ;; esac
-echo "craft-home update available: $n new commit(s). Ask the user once: \"craft-home has updates ($n changes). Update now?\" Yes -> run craft-update. No -> run scripts/update-check.sh --decline."
+echo "craft-home update available: $n new commit(s). Ask the user once: \"craft-home has updates ($n new commit(s)). Update now?\" Yes -> run craft-update. No -> run scripts/update-check.sh --decline."
 exit 0
