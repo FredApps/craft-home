@@ -6,7 +6,7 @@ description: First-time setup of craft-home (tools, reference repo, first app fo
 # craft-onboard
 
 1. Ask "What's your software engineering experience?" with exactly two options: "New to coding or junior" (`mode: guided`) and "Experienced engineer" (`mode: experienced`). Write the mode into `AGENTS.local.md` (create it).
-2. Guided only: explain in 2 sentences that craft-home is an agentic workflow where you do the work and the user steers, then explain ArtCraft from `docs/artcraft.md`.
+2. Everyone: a short intro from `docs/artcraft.md`: what craft-home is (an agentic workflow: you do the work, the user steers), what ArtCraft and the Craft apps are, where the rules live (craft-contrib), and the Discord link. Experienced: 3-4 lines. Guided: a few more, in plain words.
 3. Record the craft-home root for harness worktrees: from the craft-home root run `mkdir -p ~/.config/craft-home && pwd -P > ~/.config/craft-home/root`. No confirmation needed.
 4. Check `git --version`, `gh --version`, `gh auth status`, `git config user.name`, `git config user.email`.
 5. For anything missing, say what and offer to install or configure it; do so only after the user agrees.
