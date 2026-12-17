@@ -12,6 +12,20 @@ The onboarding skill checks these for you.
 
 ## Get started
 
+### Option 1: let your agent set it up
+
+Paste this into your coding agent:
+
+```text
+Set up craft-home for me (https://github.com/nazar-gavrylyk/craft-home), a workspace for contributing to ArtCraft.
+1. Ask where to put it (default: ~/craft-home).
+2. Clone it there. Use SSH (git@github.com:nazar-gavrylyk/craft-home.git) if `gh config get git_protocol` says ssh, otherwise HTTPS.
+3. Read its AGENTS.md, then follow skills/craft-onboard/SKILL.md step by step, working from the craft-home folder.
+4. At the end, tell me to open my agent in the craft-home folder from now on, so its skills load.
+```
+
+### Option 2: clone it yourself
+
 ```sh
 # SSH
 git clone git@github.com:nazar-gavrylyk/craft-home.git && cd craft-home
