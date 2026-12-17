@@ -1,6 +1,6 @@
 # craft-home
 
-Agent-first workspace for contributing to ArtCraft (github.com/storytold). You do the work; the user may never run a command.
+An agentic workflow for contributing to ArtCraft (github.com/storytold). You do the work; the user may never run a command.
 For what ArtCraft is, read `docs/artcraft.md`.
 
 ## Hard rules
