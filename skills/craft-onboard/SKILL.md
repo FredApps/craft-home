@@ -7,10 +7,11 @@ description: First-time setup of craft-home (tools, reference repo, first app fo
 
 1. Ask "What's your software engineering experience?" with exactly two options: "New to coding or junior" (`mode: guided`) and "Experienced engineer" (`mode: experienced`). Write the mode into `AGENTS.local.md` (create it).
 2. Guided only: explain in 2 sentences that craft-home is an agentic workflow where you do the work and the user steers, then explain ArtCraft from `docs/artcraft.md`.
-3. Check `git --version`, `gh --version`, `gh auth status`, `git config user.name`, `git config user.email`.
-4. For anything missing, say what and offer to install or configure it; do so only after the user agrees.
-5. Clone the standards read-only (no fork): `gh repo clone storytold/craft-contrib repos/craft-contrib`.
-6. Ask which app. Guided: show the apps from `docs/apps.md`. Experienced: just ask, no list.
-7. Look for the user's existing fork and use it; fork only if none exists, after confirmation. Then clone. All per `docs/workflow.md` §1.
-8. Check its toolchain from its README/AGENTS.md (e.g. `cargo --version` for Rust); offer to install if missing.
-9. Guided only: offer more `AGENTS.local.md` overrides (e.g. "I open PRs myself"), and tell the user: next, describe what you want to work on (runs `craft-lookup`).
+3. Record the craft-home root for harness worktrees: from the craft-home root run `mkdir -p ~/.config/craft-home && pwd -P > ~/.config/craft-home/root`. No confirmation needed.
+4. Check `git --version`, `gh --version`, `gh auth status`, `git config user.name`, `git config user.email`.
+5. For anything missing, say what and offer to install or configure it; do so only after the user agrees.
+6. Clone the standards read-only (no fork): `gh repo clone storytold/craft-contrib repos/craft-contrib`.
+7. Ask which app. Guided: show the apps from `docs/apps.md`. Experienced: just ask, no list.
+8. Look for the user's existing fork and use it; fork only if none exists, after confirmation. Then clone. All per `docs/workflow.md` §1.
+9. Check its toolchain from its README/AGENTS.md (e.g. `cargo --version` for Rust); offer to install if missing.
+10. Guided only: offer more `AGENTS.local.md` overrides (e.g. "I open PRs myself"), and tell the user: next, describe what you want to work on (runs `craft-lookup`).
