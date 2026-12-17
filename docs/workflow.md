@@ -25,16 +25,19 @@ git -C repos/<repo> remote -v
 - `gh repo clone` of a fork adds the parent as `upstream` (`gh repo clone --help`).
 - Expected `remote -v`: `origin` = `<user>/<fork>`, `upstream` = `storytold/<repo>`.
 - If `origin` points at `storytold/*`: stop and tell the user.
+- Make local `main` track `upstream/main`, then fast-forward it (§2): `git -C repos/<repo> fetch upstream && git -C repos/<repo> branch -u upstream/main main`
 - A clone the user already has elsewhere is left alone; craft-home always uses its own clone in `repos/`. Branches are made from `upstream/main`, so an outdated fork is fine.
 
 ## 2. Start a task worktree
 
 ```sh
 git -C repos/<repo> fetch upstream
+git -C repos/<repo> merge --ff-only upstream/main
 git -C repos/<repo> worktree add ../../work/<task>/<repo> -b <type>/<task> upstream/main
 ```
 
 - `-C` makes `repos/<repo>` the cwd, so `../../work/...` resolves to `<root>/work/...`. Parent dirs are created.
+- The `merge --ff-only` keeps the clone's `main` = `upstream/main`, for tools that branch from `main`. The clone must be on `main` (`git -C repos/<repo> branch --show-current`). If it isn't on `main`, or the merge isn't a fast-forward, stop and tell the user; never reset it on your own.
 - Base is `upstream/main`, never the fork's `main`.
 - Several repos in one task: repeat per repo, same `<task>`.
 
