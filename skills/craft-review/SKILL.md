@@ -5,7 +5,7 @@ description: Follow up on an open PR's CI results and review comments; use when 
 
 # craft-review
 
-1. Pick the PR: from the argument, else `prs:` in `work/<task>/TASK.md` (ask if several are open). Work in `work/<task>/<repo>`.
+1. Pick the PR: from the argument, else `prs:` in `work/<task>/TASK.md` (ask if several are open). Work in the path from its `worktrees:`.
 2. CI: `gh pr checks <url> --json name,bucket,link,workflow`. Nothing running or pending on a fork PR: a maintainer must approve the run; say so and skip CI. For each `fail` bucket, take the run id from `link` (`.../runs/<run-id>/job/<job-id>`), read `gh run view <run-id> --repo storytold/<repo> --log-failed`, find the cause, and check main: `gh run list --repo storytold/<repo> --branch main --workflow <workflow> -L 3 --json conclusion,url`. Classify: caused by this PR / already failing on main / flaky or infra.
 3. Reviews, from anyone (bots, maintainers, contributors), skipping resolved or outdated threads and the user's own comments:
    - `gh pr view <url> --json comments,reviews` (conversation and review bodies)

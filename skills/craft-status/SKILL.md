@@ -5,10 +5,10 @@ description: Show all tasks with branch, PR and next-step state, and offer clean
 
 # craft-status
 
-1. List `work/*/TASK.md`; if none, say so and suggest `craft-lookup`.
+1. List `<craft-home>/work/*/TASK.md`; if none, say so and suggest `craft-lookup`.
 2. For each, read only the frontmatter and `## Next`.
-3. For each worktree run `git -C work/<task>/<repo> status -sb` (branch, ahead/behind, dirty).
+3. For each path in `worktrees:` (fallback `work/<task>/<repo>` if missing or empty) run `git -C <path> status -sb` (branch, ahead/behind, dirty).
 4. For each URL in `prs:` run `gh pr view <url> --json state,reviewDecision,statusCheckRollup` and summarize; if checks fail or comments are unresolved, point to `craft-review`.
 5. Print one compact table: task, status, repos, PR state, next.
-6. For tasks whose PRs are merged or closed, offer cleanup per `docs/workflow.md` §5; run it only after confirmation.
+6. For tasks whose PRs are merged or closed, offer cleanup per `docs/workflow.md` §5 only for worktrees under `<craft-home>/work/`; for others say the tool that created them manages them. Run it only after confirmation.
 7. Let the user pick a task to continue; then read that TASK.md fully.
