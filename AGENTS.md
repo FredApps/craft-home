@@ -13,7 +13,7 @@ For what ArtCraft is, read `docs/artcraft.md`.
 6. Never read or commit `.env` files, tokens, or secrets.
 7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI. Never call `cargo` directly: use `<craft-home>/scripts/cargo.sh <args>`, which uses the shared build cache (`docs/workflow.md`, Build cache).
 8. Follow each repo's own `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`. Contribution rules live in `repos/craft-contrib/standards/`. Follow them; they are not restated here.
-9. If `AGENTS.local.md` exists, read it at session start. It sets the mode (below) and overrides these defaults where it says so.
+9. If `AGENTS.local.md` exists in the main craft-home checkout (`<craft-home>`, also when you work in a worktree), read it at session start; never create it in a worktree. It sets the mode (below) and overrides these defaults where it says so.
 
 ## Mode
 
