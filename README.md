@@ -2,6 +2,8 @@
 
 An agentic workflow for contributing to ArtCraft (https://github.com/storytold).
 
+> **Unofficial.** A personal community project, not made, maintained or endorsed by storytold or the ArtCraft team.
+
 ## Requirements
 
 - git
@@ -54,4 +56,8 @@ Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard m
 - When craft-home has updates, the agent asks once at the start of a session, summarizes them, and updates only if you agree.
 - `AGENTS.local.md` (gitignored) holds your mode (`guided` or `experienced`, asked at onboarding) and personal overrides.
 
-Status: early MVP, a personal project, not an official storytold repo.
+Status: early MVP.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
