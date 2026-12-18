@@ -46,9 +46,10 @@ git -C repos/<repo> worktree add ../../work/<task>/<repo> -b <type>/<task> upstr
 - Never call `cargo` directly. From inside any worktree of the repo (under `work/` or created by a harness elsewhere), run `<craft-home>/scripts/cargo.sh <args>` (e.g. `test -p <crate>`). It sets `CARGO_TARGET_DIR=<craft-home>/.cache/target/<repo>` (`<repo>` from the `upstream` remote) and refuses to run outside a worktree or in the main clone.
 - From a worktree under `work/<task>/<repo>` the script is `../../../scripts/cargo.sh`.
 - Never add `.cargo/config.toml` or other files to the app repo for this.
-- All worktrees of one repo share that folder, so dependencies are built once; the repo's own crates still compile once per worktree.
+- All worktrees of one repo share that folder, so dependencies are built once; the repo's own crates compile once per worktree. The script gives each worktree its own copy of them (a per-worktree `RUSTC_WORKSPACE_WRAPPER` under `.cache/target/<repo>/.craft-home/`), so a build never reuses another worktree's stale crates.
+- `cargo clippy` gets its own folder per worktree (`.cache/target/<repo>/.craft-home/<id>/clippy`), because clippy replaces that wrapper; the first clippy run in a worktree re-checks the dependencies once.
 - Cargo locks the folder: parallel builds of the same repo wait for each other.
-- Cleanup of a task does not delete the cache. To reclaim disk, `rm -rf .cache/target/<repo>` (ask the user first).
+- Cleanup of a task does not delete the cache, and the cache grows with each worktree (one copy of the repo's own crates per worktree). To reclaim disk, `rm -rf .cache/target/<repo>` (ask the user first).
 
 ## Worktrees made by another tool
 
