@@ -38,7 +38,7 @@ Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craf
 - `craft-status`: lists tasks and their state.
 - `craft-update`: when craft-home has updates, or the user asks to update it.
 
-If the user asks for work and has not run the previous skill, run it first.
+If the user asks for work and has not run the previous skill, run it first. If your agent hasn't loaded a skill (e.g. in a fresh worktree of craft-home), read `skills/<name>/SKILL.md` and follow it.
 
 Skills live in `skills/`; edit them only there. `.claude/skills` and `.agents/skills` are gitignored; `scripts/sync-skills.sh` copies each skill there (other skills in those folders are kept, except old `craft-*` copies).
 
