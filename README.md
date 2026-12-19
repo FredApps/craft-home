@@ -17,7 +17,7 @@ ArtCraft is an open source suite of creative desktop and web apps written in Rus
 
 ## Requirements
 
-- git
+- git 2.31 or newer
 - GitHub CLI (`gh`), signed in
 - A coding agent (see [Agents and tools](#agents-and-tools))
 - Linux, macOS or Windows. On Windows, install Git for Windows: its Git Bash runs the scripts. Windows support is new and not yet tested; please report problems.
