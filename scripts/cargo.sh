@@ -5,12 +5,11 @@
 # (fallback: the folder name of the main clone).
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd -P)
-git rev-parse --show-toplevel >/dev/null 2>&1 ||
-  { echo "cargo.sh: not inside a git worktree (now in $(pwd -P))" >&2; exit 2; }
+where="cargo.sh: run inside a worktree of an app repo (not its main clone, not craft-home); now in $(pwd -P)"
+git rev-parse --show-toplevel >/dev/null 2>&1 || { echo "$where" >&2; exit 2; }
 gitdir=$(git rev-parse --path-format=absolute --git-dir)
 common=$(git rev-parse --path-format=absolute --git-common-dir)
-[ "$gitdir" != "$common" ] ||
-  { echo "cargo.sh: run inside a worktree, never in the main clone ($(pwd -P))" >&2; exit 2; }
+[ "$gitdir" != "$common" ] || { echo "$where" >&2; exit 2; }
 repo=$(git remote get-url upstream 2>/dev/null | sed 's|/*$||; s|.*[/:]||; s|\.git$||')
 [ -n "$repo" ] || repo=$(basename "$(dirname "$common")")
 case "$repo" in ""|.|/) echo "cargo.sh: cannot determine <repo>" >&2; exit 2 ;; esac
@@ -27,13 +26,15 @@ if [ ! -x "$wrap" ]; then
   chmod +x "$wrap.$$" && mv -f "$wrap.$$" "$wrap"
 fi
 export RUSTC_WORKSPACE_WRAPPER="$wrap"
-# `cargo clippy` replaces RUSTC_WORKSPACE_WRAPPER with clippy-driver, so clippy
-# gets its own target dir per worktree (dependencies are re-checked there once).
-for a; do
-  case "$a" in
-    -*|+*) ;;
-    clippy) CARGO_TARGET_DIR="${wrap%/*}/clippy"; break ;;
-    *) break ;;
-  esac
-done
+# Only these subcommands keep the wrapper and so can share the target dir. Any
+# other (clippy, xtask, aliases, fix, doc, ...) may run clippy-driver, which
+# replaces RUSTC_WORKSPACE_WRAPPER, or rustdoc, which ignores it: they get a
+# target dir of this worktree. A flag value read as the subcommand lands here
+# too, which is slower but never stale.
+sub=
+for a; do case "$a" in -*|+*) ;; *) sub=$a; break ;; esac; done
+case "$sub" in
+  ""|build|b|check|c|test|t|run|r|bench) ;;
+  *) CARGO_TARGET_DIR="${wrap%/*}/isolated" ;;
+esac
 exec cargo "$@"
