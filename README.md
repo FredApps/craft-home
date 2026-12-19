@@ -66,6 +66,8 @@ Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard m
 - Works with any coding agent that reads `AGENTS.md`. Skills load automatically in Claude Code (`.claude/skills`) and Codex (`.agents/skills`); in other agents, ask it to follow `skills/<name>/SKILL.md`.
 - Skills live in `skills/`. `.claude/skills` and `.agents/skills` hold copies made by `scripts/sync-skills.sh` (no symlinks, so Windows works too); they refresh at every session start and after each update. Your own skills in those folders are kept; don't name them `craft-*`.
 - Works inside tools that run agents in their own worktrees, such as T3 Code, Orca or herdr: the agent uses the tool's worktree and branch instead of creating its own, and never deletes a worktree it didn't create.
+- Setting up such a tool: add your craft-home folder as the project and start sessions there, so the agent loads craft-home's rules and skills. If the tool gives each session its own worktree of craft-home, that's fine: tasks, clones and the build cache still go to your main craft-home folder.
+- To start a session in an app repo instead (so the tool makes worktrees of the app), begin with: "Use craft-home: read AGENTS.md in the folder named in ~/.config/craft-home/root." The agent then works in the tool's worktree.
 
 ## How it works
 
