@@ -4,6 +4,15 @@ An agentic workflow for contributing to ArtCraft (https://github.com/storytold).
 
 > **Unofficial.** A personal community project, not made, maintained or endorsed by storytold or the ArtCraft team.
 
+## Why use it
+
+- Reuses the forks you already have.
+- Checks for duplicate issues, PRs and existing claims before you start.
+- One worktree per task with saved state, so you can switch tasks or continue in a new session.
+- Shared Rust build cache, so new tasks don't rebuild every dependency.
+- PRs drafted to the ArtCraft contribution standards, plus CI and review follow-up.
+- Guided mode for newer developers, terse mode for experienced engineers.
+
 ## Requirements
 
 - git
