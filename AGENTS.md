@@ -2,7 +2,7 @@
 
 An agentic workflow for contributing to ArtCraft (github.com/storytold). You do the work; the user may never run a command.
 For what ArtCraft is, read `docs/artcraft.md`.
-`<craft-home>` is the main craft-home checkout: `dirname "$(git rev-parse --path-format=absolute --git-common-dir)"` run here (the same folder, unless you are in a worktree of craft-home, e.g. one a tool created); outside craft-home, read it from `~/.config/craft-home/root`. `repos/`, `work/`, `.cache/` and `AGENTS.local.md` always mean `<craft-home>/...`, never a worktree of craft-home.
+`<craft-home>` is the path in `~/.config/craft-home/root`: onboarding writes it, and it is the main checkout even when you were started in a worktree of craft-home. Before onboarding, it is the folder holding this `AGENTS.md`. `repos/`, `work/`, `.cache/` and `AGENTS.local.md` always mean `<craft-home>/...`. Never work it out with git from your current folder: inside an app worktree that gives the app's clone.
 On Windows, run `scripts/*.sh` with Git Bash: `sh <script>` in Git Bash, or from PowerShell `& "$env:ProgramFiles\Git\bin\sh.exe" <script>`.
 
 ## Hard rules

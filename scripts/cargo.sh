@@ -6,7 +6,8 @@
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 # From a worktree of craft-home itself, use the main checkout's cache.
-c=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && root=$(dirname "$c")
+if c=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) &&
+  [ -f "$(dirname "$c")/scripts/cargo.sh" ]; then root=$(dirname "$c"); fi
 where="cargo.sh: run inside a worktree of an app repo (not its main clone, not craft-home); now in $(pwd -P)"
 git rev-parse --show-toplevel >/dev/null 2>&1 || { echo "$where" >&2; exit 2; }
 gitdir=$(git rev-parse --path-format=absolute --git-dir)

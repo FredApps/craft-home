@@ -6,8 +6,20 @@
 # named craft-* that no longer exist in skills/ (removed upstream).
 # Runs at onboarding, after craft-update, and at every session start
 # (update-check.sh). Skips skills that are already up to date.
+# --record-root (onboarding) also writes the main craft-home checkout to
+# ~/.config/craft-home/root, where agents look it up (AGENTS.md).
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd -P)
+if [ "${1:-}" = --record-root ]; then
+  main=$root
+  # From a worktree of craft-home, record its main checkout.
+  if c=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) &&
+    [ -f "$(dirname "$c")/scripts/sync-skills.sh" ]; then main=$(dirname "$c"); fi
+  # Windows: a C:/... path that PowerShell agents can use too.
+  if command -v cygpath >/dev/null 2>&1; then main=$(cygpath -m "$main"); fi
+  mkdir -p "$HOME/.config/craft-home"
+  printf '%s\n' "$main" > "$HOME/.config/craft-home/root"
+fi
 mkdir -p "$root/.cache"
 lock="$root/.cache/sync-skills.lock"
 if ! mkdir "$lock" 2>/dev/null; then

@@ -1,8 +1,7 @@
 # Workflow: forks, worktrees, branches
 
-Paths are relative to `<craft-home>`, the main craft-home checkout (AGENTS.md). `<type>` is one of: feat, fix, docs, refactor, test, chore.
+Paths are relative to `<craft-home>`, the path in `~/.config/craft-home/root` (AGENTS.md). `<type>` is one of: feat, fix, docs, refactor, test, chore.
 Branch = `<type>/<task>`. Worktree = `work/<task>/<repo>`. Confirm public actions with the user first (AGENTS.md rule 1).
-When working outside it (e.g. in a tool's worktree of an app), read `<craft-home>` from `~/.config/craft-home/root`.
 
 ## 1. Fork and clone
 
