@@ -48,7 +48,7 @@ Do not read `<craft-home>/work/` at session start. When the user wants to contin
 
 ## Updates
 
-At session start run `<craft-home>/scripts/update-check.sh` (Claude Code runs it via a SessionStart hook and its output appears in context; don't run it twice then). If it prints a line, ask that one question first, before other work: yes -> `craft-update`; no -> `<craft-home>/scripts/update-check.sh --decline`.
+At session start run `<craft-home>/scripts/update-check.sh` (Claude Code runs it via a SessionStart hook and its output appears in context; don't run it twice then). It may print a location mismatch (follow it first: the user picks the folder) or an update notice. For an update, ask that one question first, before other work: yes -> `craft-update`; no -> `<craft-home>/scripts/update-check.sh --decline`.
 
 ## TASK.md format
 
