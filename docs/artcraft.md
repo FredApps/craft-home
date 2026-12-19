@@ -13,7 +13,7 @@ App list: `docs/apps.md`. Shared repos: `docs/shared.md`.
 | storytold/craft-conventions | Engineering defaults: language choice, Rust style guide, Craft IDs, secrets. |
 | storytold/craft-wiki | Docs site for ArtCraft and the Craft apps, published at https://craft.wiki. |
 | Discord | https://discord.gg/artcraft (linked from the artcraft README). |
-| storytold/.github | Default community files (pull request template). No Discord or code of conduct file found there. |
+| storytold/.github | Default community files (pull request template). |
 
 ## craft-contrib standards (`standards/`)
 
@@ -27,6 +27,7 @@ App list: `docs/apps.md`. Shared repos: `docs/shared.md`.
 - `time.md`: dates and calendar rules
 - `naming.md`: rules for other companies' names
 - `processes.md`: starting programs and elevating
+- `releases.md`: release checklist for stable app releases
 - `house-rules-core.md`, `house-rules-rust.md`, `house-rules-accessibility.md`: generated blocks still in some repos' `AGENTS.md` until they move to `app-agents.md`
 
 ## How decisions are made

@@ -48,7 +48,7 @@ git clone git@github.com:nazar-gavrylyk/craft-home.git && cd craft-home && sh sc
 git clone https://github.com/nazar-gavrylyk/craft-home.git && cd craft-home && sh scripts/sync-skills.sh
 ```
 
-Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard me"). If you already forked Craft repos, onboarding reuses your forks.
+Open your agent in that folder and ask it to "onboard me" (in Claude Code you can also run `/craft-onboard`). If you already forked Craft repos, onboarding reuses your forks.
 
 ## Skills
 

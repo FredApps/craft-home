@@ -13,7 +13,7 @@ On Windows, run `scripts/*.sh` with Git Bash: `sh <script>` in Git Bash, or from
 4. One topic per task and per PR. Before creating a task, check `work/` for an existing one on the same topic.
 5. Keep `work/<task>/TASK.md` current after every step and before the session ends. A new session must be able to continue from it alone.
 6. Never read or commit `.env` files, tokens, or secrets.
-7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI. Never call `cargo` directly: use `<craft-home>/scripts/cargo.sh <args>`, which uses the shared build cache (`docs/workflow.md`, Build cache).
+7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI. Never call `cargo` directly (except `cargo --version`): use `<craft-home>/scripts/cargo.sh <args>`, which uses the shared build cache (`docs/workflow.md`, Build cache).
 8. Follow each repo's own `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`. Contribution rules live in `repos/craft-contrib/standards/`. Follow them; they are not restated here.
 9. If `<craft-home>/AGENTS.local.md` exists, read it at session start; never create it anywhere else. It sets the mode (below) and overrides these defaults where it says so.
 
