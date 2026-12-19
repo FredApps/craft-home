@@ -18,13 +18,15 @@ gh repo list <user> --fork --limit 1000 --json name,parent \
 
 ```sh
 gh repo clone <user>/<fork> <craft-home>/repos/<repo>
-git -C <craft-home>/repos/<repo> remote -v
+git -C <craft-home>/repos/<repo> remote -v                       # check: see below
+git -C <craft-home>/repos/<repo> fetch upstream
+git -C <craft-home>/repos/<repo> branch -u upstream/main main    # main tracks storytold, not the fork
+git -C <craft-home>/repos/<repo> merge --ff-only upstream/main   # if it fails: see §2
 ```
 
 - `gh repo clone` of a fork adds the parent as `upstream` (`gh repo clone --help`).
 - Expected `remote -v`: `origin` = `<user>/<fork>`, `upstream` = `storytold/<repo>`.
 - If `origin` points at `storytold/*`: stop and tell the user.
-- Make local `main` track `upstream/main`, then fast-forward it (§2); fetch first: `git -C <craft-home>/repos/<repo> fetch upstream && git -C <craft-home>/repos/<repo> branch -u upstream/main main`
 - `<craft-home>/repos/craft-contrib` is a read-only copy of the rules, cloned at onboarding with only an `upstream` remote. For a task that changes craft-contrib (e.g. an RFC), find or create the fork as above, then `git -C <craft-home>/repos/craft-contrib remote add origin <url>` (URL format in §6).
 - A clone the user already has elsewhere is left alone: new worktrees always come from craft-home's own clone in `<craft-home>/repos/`. The exception is a worktree a tool already made from such a clone, which is adopted ("Worktrees made by another tool"). Branches are made from `upstream/main`, so an outdated fork is fine.
 
