@@ -103,12 +103,14 @@ Before a rebase of an already pushed branch with no PR, push needs `--force-with
 ## 5. Cleanup (PR merged or closed; ask the user first)
 
 ```sh
+id=$(git -C work/<task>/<repo> rev-parse --show-toplevel | cksum | cut -d' ' -f1)   # before removing
 git -C repos/<repo> worktree remove ../../work/<task>/<repo>
 git -C repos/<repo> branch -D <type>/<task>   # -d fails after squash merges
+rm -rf ".cache/target/<repo>/.craft-home/$id" # this worktree's own build folders
 rm -r work/<task>                             # includes TASK.md and notes/
 ```
 
-Only for worktrees under `work/`; see "Worktrees made by another tool". The shared build cache (`.cache/`) is kept.
+Only for worktrees under `work/`; see "Worktrees made by another tool". The shared dependency cache in `.cache/target/<repo>` is kept.
 
 Run these in order and stop at the first failure: if `worktree remove` fails (dirty tree), tell the user and do not delete `work/<task>`; never add `--force` without the user's OK. Optionally delete the remote branch: `git -C repos/<repo> push origin --delete <type>/<task>` (confirm first).
 
