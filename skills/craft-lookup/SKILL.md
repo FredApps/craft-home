@@ -6,11 +6,11 @@ description: Check for duplicates, existing claims and shared code, then create 
 # craft-lookup
 
 1. Get the topic and target repo from the user.
-2. Check `work/` for an existing task on the same topic (AGENTS.md rule 4); if found, continue it instead.
+2. Check `<craft-home>/work/` for an existing task on the same topic (AGENTS.md rule 4); if found, continue it instead.
 3. Search: `gh search issues --owner storytold --state open "<terms>"` and `gh search prs --owner storytold --state open "<terms>"`; try a few terms (append `|| true` so empty results don't error).
-4. Refresh the standards: `git -C repos/craft-contrib pull --ff-only -q upstream main || true` (older setups named its storytold remote `origin`: if `git -C repos/craft-contrib remote` shows `origin` only, run `git -C repos/craft-contrib remote rename origin upstream` first). For matching issues, read `repos/craft-contrib/standards/claims.md` and check their claims.
+4. Refresh the standards: `git -C <craft-home>/repos/craft-contrib pull --ff-only -q upstream main || true` (older setups named its storytold remote `origin`: if `git -C <craft-home>/repos/craft-contrib remote` shows `origin` only, run `git -C <craft-home>/repos/craft-contrib remote rename origin upstream` first). For matching issues, read `<craft-home>/repos/craft-contrib/standards/claims.md` and check their claims.
 5. Do the shared-code check per `docs/shared-code.md`.
 6. Report: duplicates, claims, shared-code finding, and a recommendation (go / join existing / pick another).
-7. If go: create `work/<task>/TASK.md` from the template in AGENTS.md with status `lookup` and the findings.
+7. If go: create `<craft-home>/work/<task>/TASK.md` from the template in AGENTS.md with status `lookup` and the findings.
 8. If the standards want a claim comment: draft it, show it, post with `gh issue comment` only after confirmation, record the link in `claim:`.
 9. Guided: tell the user next is `craft-start`. Experienced: go straight into `craft-start`.

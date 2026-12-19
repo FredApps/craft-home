@@ -2,6 +2,7 @@
 
 An agentic workflow for contributing to ArtCraft (github.com/storytold). You do the work; the user may never run a command.
 For what ArtCraft is, read `docs/artcraft.md`.
+`<craft-home>` is the main craft-home checkout: `dirname "$(git rev-parse --path-format=absolute --git-common-dir)"` run here (the same folder, unless you are in a worktree of craft-home, e.g. one a tool created); outside craft-home, read it from `~/.config/craft-home/root`. `repos/`, `work/`, `.cache/` and `AGENTS.local.md` always mean `<craft-home>/...`, never a worktree of craft-home.
 On Windows, run `scripts/*.sh` with Git Bash: `sh <script>` in Git Bash, or from PowerShell `& "$env:ProgramFiles\Git\bin\sh.exe" <script>`.
 
 ## Hard rules
@@ -14,7 +15,7 @@ On Windows, run `scripts/*.sh` with Git Bash: `sh <script>` in Git Bash, or from
 6. Never read or commit `.env` files, tokens, or secrets.
 7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI. Never call `cargo` directly: use `<craft-home>/scripts/cargo.sh <args>`, which uses the shared build cache (`docs/workflow.md`, Build cache).
 8. Follow each repo's own `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`. Contribution rules live in `repos/craft-contrib/standards/`. Follow them; they are not restated here.
-9. If `AGENTS.local.md` exists in the main craft-home checkout (`<craft-home>`, also when you work in a worktree), read it at session start; never create it in a worktree. It sets the mode (below) and overrides these defaults where it says so.
+9. If `<craft-home>/AGENTS.local.md` exists, read it at session start; never create it anywhere else. It sets the mode (below) and overrides these defaults where it says so.
 
 ## Mode
 
