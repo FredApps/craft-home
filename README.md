@@ -8,7 +8,7 @@ An agentic workflow for contributing to ArtCraft (https://github.com/storytold).
 
 - git
 - GitHub CLI (`gh`), signed in
-- A coding agent (Claude Code, Codex, or any agent that reads `AGENTS.md` and `.agents/skills`)
+- A coding agent (see [Agents and tools](#agents-and-tools))
 
 The onboarding skill checks these for you.
 
@@ -47,6 +47,11 @@ Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard m
 6. `craft-review`: when a PR has CI results or review comments, reports them; you pick what to fix or reply to.
 7. `craft-status`: lists your tasks and their state, any time.
 8. `craft-update`: updates craft-home itself from `origin/main`, after summarizing the changes for you.
+
+## Agents and tools
+
+- Works with any coding agent that reads `AGENTS.md`. Skills load automatically in Claude Code (`.claude/skills`) and Codex (`.agents/skills`); in other agents, ask it to follow `skills/<name>/SKILL.md`.
+- Works inside tools that run agents in their own worktrees, such as T3 Code, Orca or herdr: the agent uses the tool's worktree and branch instead of creating its own, and never deletes a worktree it didn't create.
 
 ## How it works
 
