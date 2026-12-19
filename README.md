@@ -20,8 +20,10 @@ ArtCraft is an open source suite of creative desktop and web apps written in Rus
 - git
 - GitHub CLI (`gh`), signed in
 - A coding agent (see [Agents and tools](#agents-and-tools))
+- Linux or macOS. On Windows, use WSL: the scripts are POSIX `sh` and the skills folders are symlinks.
+- The app's toolchain (Rust for most apps)
 
-The onboarding skill checks these for you.
+The onboarding skill checks these for you and offers to install what's missing.
 
 ## Get started
 
