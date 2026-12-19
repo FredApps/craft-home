@@ -48,6 +48,7 @@ git -C repos/<repo> worktree add ../../work/<task>/<repo> -b <type>/<task> upstr
 - Never add `.cargo/config.toml` or other files to the app repo for this.
 - All worktrees of one repo share that folder, so dependencies are built once; the repo's own crates compile once per worktree. The script gives each worktree its own copy of them (a per-worktree `RUSTC_WORKSPACE_WRAPPER` under `.cache/target/<repo>/.craft-home/`), so a build never reuses another worktree's stale crates.
 - Only `build`, `check`, `test`, `run` and `bench` use that shared folder. Everything else (`clippy`, `xtask`, `doc`, aliases) gets its own folder per worktree (`.cache/target/<repo>/.craft-home/<id>/isolated`), because clippy replaces the wrapper and rustdoc ignores it; the first such run in a worktree builds the dependencies there once.
+- On Windows, cargo can't run that wrapper, so every command uses the worktree's own folder: dependencies build once per worktree.
 - Cargo locks the folder: parallel builds of the same repo wait for each other.
 - Cleanup of a task does not delete the cache, and the cache grows with each worktree (one copy of the repo's own crates per worktree). To reclaim disk, `rm -rf .cache/target/<repo>` (ask the user first).
 

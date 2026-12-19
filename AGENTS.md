@@ -2,7 +2,7 @@
 
 An agentic workflow for contributing to ArtCraft (github.com/storytold). You do the work; the user may never run a command.
 For what ArtCraft is, read `docs/artcraft.md`.
-On Windows, run `scripts/*.sh` with Git Bash (`sh` from Git for Windows).
+On Windows, run `scripts/*.sh` with Git Bash: `sh <script>` in Git Bash, or from PowerShell `& "$env:ProgramFiles\Git\bin\sh.exe" <script>`.
 
 ## Hard rules
 

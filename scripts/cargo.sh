@@ -20,6 +20,14 @@ export CARGO_TARGET_DIR="$root/.cache/target/$repo"
 # of workspace members only: they build once per worktree, dependencies stay shared.
 id=$(git rev-parse --show-toplevel | cksum | cut -d' ' -f1)
 wrap="$CARGO_TARGET_DIR/.craft-home/$id/rustc"
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    # Windows: cargo can't run a shell-script wrapper, so this worktree gets its
+    # own target dir (dependencies build once per worktree there). cygpath gives
+    # cargo.exe a C:/... path.
+    CARGO_TARGET_DIR=$(cygpath -m "${wrap%/*}/isolated" 2>/dev/null || echo "${wrap%/*}/isolated")
+    exec cargo "$@" ;;
+esac
 if [ ! -x "$wrap" ]; then
   mkdir -p "${wrap%/*}"
   printf '#!/bin/sh\nexec "$@"\n' > "$wrap.$$"
