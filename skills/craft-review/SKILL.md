@@ -10,7 +10,7 @@ description: Follow up on an open PR's CI results and review comments; use when 
 3. Reviews, from anyone (bots, maintainers, contributors), skipping resolved or outdated threads and the user's own comments:
    - `gh pr view <url> --json comments,reviews` (conversation and review bodies)
    - `gh api --paginate repos/storytold/<repo>/pulls/<n>/comments` (inline comments)
-   - `gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved isOutdated comments(first:20){nodes{author{login} body path line url}}}}}}}' -f o=storytold -f r=<repo> -F n=<n>` (unresolved threads)
+   - `gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){totalCount nodes{isResolved isOutdated comments(first:20){totalCount nodes{author{login} body path line url}}}}}}}' -f o=storytold -f r=<repo> -F n=<n>` (unresolved threads; if a `totalCount` is above 100 threads or 20 comments, say only the first ones were read)
 4. Classify each item: fix request / question / nit / bot suggestion / not applicable. Propose a code change for a fix, nit or valid bot suggestion, or a draft reply for a question, not-applicable item or declined suggestion (one-line reason). For CI, propose a fix only when caused by this PR; otherwise draft a short PR comment.
 5. Report one numbered list, CI first then comments, each with its proposal. Then stop: the user controls the review. Never start fixing or replying on your own, in any mode.
 6. Only for the items the user picks: apply the code changes in the worktree, run the scoped checks (AGENTS.md rule 7), commit, and show the diff.
