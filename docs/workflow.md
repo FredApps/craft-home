@@ -43,11 +43,12 @@ git -C repos/<repo> worktree add --no-track ../../work/<task>/<repo> -b <type>/<
 
 ## Build cache
 
-- Never call `cargo` directly. From inside any worktree of the repo (under `work/` or created by a harness elsewhere), run `<craft-home>/scripts/cargo.sh <args>` (e.g. `test -p <crate>`). It sets `CARGO_TARGET_DIR=<craft-home>/.cache/target/<repo>` (`<repo>` from the `upstream` remote) and refuses to run outside a worktree or in the main clone.
+- Never call `cargo` directly. From inside any worktree of the repo (under `work/` or created by a harness elsewhere), run `<craft-home>/scripts/cargo.sh <args>` (e.g. `test -p <crate>`). It uses `<craft-home>/.cache/target/<repo>` (`<repo>` from the `upstream` remote) as cargo's shared build dir and refuses to run outside a worktree of an app repo or in its main clone.
 - From a worktree under `work/<task>/<repo>` the script is `../../../scripts/cargo.sh`.
 - Never add `.cargo/config.toml` or other files to the app repo for this.
-- All worktrees of one repo share that folder, so dependencies are built once; the repo's own crates compile once per worktree. The script gives each worktree its own copy of them (a per-worktree `RUSTC_WORKSPACE_WRAPPER` under `.cache/target/<repo>/.craft-home/`), so a build never reuses another worktree's stale crates.
-- Only `build`, `check`, `test`, `run` and `bench` use that shared folder. Everything else (`clippy`, `xtask`, `doc`, aliases) gets its own folder per worktree (`.cache/target/<repo>/.craft-home/<id>/isolated`), because clippy replaces the wrapper and rustdoc ignores it; the first such run in a worktree builds the dependencies there once.
+- All worktrees of one repo share that build dir, so dependencies are built once; the repo's own crates compile once per worktree. The script gives each worktree its own copy of them (a per-worktree `RUSTC_WORKSPACE_WRAPPER` under `.cache/target/<repo>/.craft-home/<id>/`), so a build never reuses another worktree's stale crates.
+- Final outputs (the binaries `test` and `run` start) go to the worktree's own `.craft-home/<id>/target`, so a build in another worktree can't swap them mid-test. This needs cargo 1.91 or newer; older cargo puts everything in the worktree's own folder (correct, but dependencies build once per worktree).
+- Only `build`, `check`, `test`, `run` and `bench` use the shared build dir. Everything else (`clippy`, `xtask`, `doc`, aliases) gets its own folder per worktree (`.cache/target/<repo>/.craft-home/<id>/isolated`), because clippy replaces the wrapper and rustdoc ignores it; the first such run in a worktree builds the dependencies there once.
 - On Windows, cargo can't run that wrapper, so every command uses the worktree's own folder: dependencies build once per worktree.
 - Cargo locks the folder: parallel builds of the same repo wait for each other.
 - Cleanup of a task does not delete the cache, and the cache grows with each worktree (one copy of the repo's own crates per worktree). To reclaim disk, `rm -rf .cache/target/<repo>` (ask the user first).
