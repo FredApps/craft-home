@@ -44,7 +44,7 @@ Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard m
 3. `craft-start`: sets up the worktree and starts the work.
 4. `craft-pr`: when the branch is ready, prepares the PR for your confirmation.
 5. `craft-share`: when PRs are ready for review, writes the message for Discord #dev-testing.
-6. `craft-review`: when a PR has CI results or review comments, proposes fixes and replies.
+6. `craft-review`: when a PR has CI results or review comments, reports them; you pick what to fix or reply to.
 7. `craft-status`: lists your tasks and their state, any time.
 8. `craft-update`: updates craft-home itself from `origin/main`, after summarizing the changes for you.
 
