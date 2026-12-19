@@ -3,3 +3,5 @@ repos/*
 work/
 AGENTS.local.md
 .cache/
+.claude/skills/
+.agents/skills/

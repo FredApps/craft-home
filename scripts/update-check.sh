@@ -7,7 +7,9 @@
 # <craft-home> is the MAIN checkout: found from this script's location, and if
 # that is a linked worktree, the main worktree. State: <craft-home>/.cache/update-check
 # (lines checked=<unix time>, declined=<sha>). Silent when there is nothing to say;
-# never fails or blocks (always exit 0, offline is fine).
+# never fails or blocks (always exit 0, offline is fine). Also refreshes this
+# checkout's skill copies (scripts/sync-skills.sh).
+sh "$(dirname "$0")/sync-skills.sh" >/dev/null 2>&1 || true
 root=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd -P) || exit 0
 gitdir=$(git -C "$root" rev-parse --path-format=absolute --git-dir 2>/dev/null) || exit 0
 common=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0

@@ -20,7 +20,7 @@ ArtCraft is an open source suite of creative desktop and web apps written in Rus
 - git
 - GitHub CLI (`gh`), signed in
 - A coding agent (see [Agents and tools](#agents-and-tools))
-- Linux or macOS. On Windows, use WSL: the scripts are POSIX `sh` and the skills folders are symlinks.
+- Linux, macOS or Windows. On Windows, install Git for Windows: its Git Bash runs the scripts. Windows support is new and not yet tested; please report problems.
 - The app's toolchain (Rust for most apps)
 
 The onboarding skill checks these for you and offers to install what's missing.
@@ -34,7 +34,7 @@ Paste this into your coding agent:
 ```text
 Set up craft-home for me (https://github.com/nazar-gavrylyk/craft-home), a workspace for contributing to ArtCraft.
 1. Ask where to put it (default: ~/craft-home).
-2. Clone it there. Use SSH (git@github.com:nazar-gavrylyk/craft-home.git) if `gh config get git_protocol` says ssh, otherwise HTTPS.
+2. Clone it there. Use SSH (git@github.com:nazar-gavrylyk/craft-home.git) if `gh config get git_protocol` says ssh, otherwise HTTPS. Then run `sh scripts/sync-skills.sh` in it.
 3. Read its AGENTS.md, then follow skills/craft-onboard/SKILL.md step by step, working from the craft-home folder.
 4. At the end, tell me to open my agent in the craft-home folder from now on, so its skills load.
 ```
@@ -43,9 +43,9 @@ Set up craft-home for me (https://github.com/nazar-gavrylyk/craft-home), a works
 
 ```sh
 # SSH
-git clone git@github.com:nazar-gavrylyk/craft-home.git && cd craft-home
+git clone git@github.com:nazar-gavrylyk/craft-home.git && cd craft-home && sh scripts/sync-skills.sh
 # HTTPS
-git clone https://github.com/nazar-gavrylyk/craft-home.git && cd craft-home
+git clone https://github.com/nazar-gavrylyk/craft-home.git && cd craft-home && sh scripts/sync-skills.sh
 ```
 
 Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard me"). If you already forked Craft repos, onboarding reuses your forks.
@@ -64,6 +64,7 @@ Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard m
 ## Agents and tools
 
 - Works with any coding agent that reads `AGENTS.md`. Skills load automatically in Claude Code (`.claude/skills`) and Codex (`.agents/skills`); in other agents, ask it to follow `skills/<name>/SKILL.md`.
+- Skills live in `skills/`. `.claude/skills` and `.agents/skills` are copies made by `scripts/sync-skills.sh` (no symlinks, so Windows works too); they refresh at every session start and after each update.
 - Works inside tools that run agents in their own worktrees, such as T3 Code, Orca or herdr: the agent uses the tool's worktree and branch instead of creating its own, and never deletes a worktree it didn't create.
 
 ## How it works

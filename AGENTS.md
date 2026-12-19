@@ -2,6 +2,7 @@
 
 An agentic workflow for contributing to ArtCraft (github.com/storytold). You do the work; the user may never run a command.
 For what ArtCraft is, read `docs/artcraft.md`.
+On Windows, run `scripts/*.sh` with Git Bash (`sh` from Git for Windows).
 
 ## Hard rules
 
@@ -37,6 +38,8 @@ Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craf
 - `craft-update`: when craft-home has updates, or the user asks to update it.
 
 If the user asks for work and has not run the previous skill, run it first.
+
+Skills live in `skills/`; edit them only there. `.claude/skills` and `.agents/skills` are gitignored copies made by `scripts/sync-skills.sh`.
 
 ## Resuming work
 
