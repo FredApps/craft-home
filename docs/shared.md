@@ -1,6 +1,6 @@
 # Shared repos
 
-Not apps. For any repo not listed, use `gh repo view storytold/<name>`. Read each repo's README and the listed files before changing it. Every repo has README.md unless noted; "Read first" lists the other root files that exist.
+Not apps. For any repo not listed, use `gh repo view storytold/<name>`. Read each repo's README and the listed files before changing it. Every repo has README.md unless noted; "Read first" lists the other key root files (most repos also have a `CLAUDE.md`, not listed). Lists can go out of date: check the repo itself.
 
 ## Libraries
 
@@ -60,7 +60,7 @@ storytold forks of upstream projects. Changes usually belong upstream or need ma
 
 - `anicraft-corpus`, `photocraft-corpus`, `effectcraft-corpus`: test data for those apps.
 - `cadcraft-corpus`: test drawings for CADCraft.
-- `materialcraft-assets`, `texturecraft-assets`: asset repos for those apps (no description).
+- `materialcraft-assets`, `texturecraft-assets`: asset repos for those apps, empty so far.
 
 ## Out of scope
 
