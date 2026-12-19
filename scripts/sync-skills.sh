@@ -22,13 +22,16 @@ if [ "${1:-}" = --record-root ]; then
 fi
 mkdir -p "$root/.cache"
 lock="$root/.cache/sync-skills.lock"
-if ! mkdir "$lock" 2>/dev/null; then
-  # Another session is syncing now and produces the same result. A lock older
-  # than a minute is left over from a killed run: take it over.
-  [ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ] || exit 0
-  rm -rf "$lock"
-  mkdir "$lock" 2>/dev/null || exit 0
-fi
+i=0
+until mkdir "$lock" 2>/dev/null; do
+  # A lock older than a minute is left over from a killed run: take it over.
+  if [ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then rm -rf "$lock"; continue; fi
+  # Another sync is running (maybe started before a pull): wait for it, then
+  # sync again, so the copies match skills/ as it is now. Give up after 10 s.
+  i=$((i + 1))
+  [ "$i" -le 10 ] || exit 0
+  sleep 1
+done
 tmp="$root/.cache/skill.$$"
 trap 'rm -rf "$tmp" "$lock"' EXIT
 for d in "$root/.claude/skills" "$root/.agents/skills"; do
