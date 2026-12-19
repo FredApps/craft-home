@@ -9,7 +9,7 @@ description: Follow up on an open PR's CI results and review comments; use when 
 2. CI: `gh pr checks <url> --json name,bucket,link,workflow`. Nothing running or pending on a fork PR: a maintainer must approve the run; say so and skip CI. For each `fail` bucket, take the run id from `link` (`.../runs/<run-id>/job/<job-id>`), read `gh run view <run-id> --repo storytold/<repo> --log-failed`, find the cause, and check main: `gh run list --repo storytold/<repo> --branch main --workflow <workflow> -L 3 --json conclusion,url`. Classify: caused by this PR / already failing on main / flaky or infra.
 3. Reviews, from anyone (bots, maintainers, contributors), skipping resolved or outdated threads and the user's own comments:
    - `gh pr view <url> --json comments,reviews` (conversation and review bodies)
-   - `gh api repos/storytold/<repo>/pulls/<n>/comments` (inline comments)
+   - `gh api --paginate repos/storytold/<repo>/pulls/<n>/comments` (inline comments)
    - `gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved isOutdated comments(first:20){nodes{author{login} body path line url}}}}}}}' -f o=storytold -f r=<repo> -F n=<n>` (unresolved threads)
 4. Classify each item: fix request / question / nit / bot suggestion / not applicable. Propose a code change for a fix, nit or valid bot suggestion, or a draft reply for a question, not-applicable item or declined suggestion (one-line reason). For CI, propose a fix only when caused by this PR; otherwise draft a short PR comment.
 5. Report one numbered list, CI first then comments, each with its proposal. Then stop: the user controls the review. Never start fixing or replying on your own, in any mode.
