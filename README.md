@@ -2,6 +2,8 @@
 
 An agentic workflow for contributing to ArtCraft (https://github.com/storytold).
 
+ArtCraft is an open source suite of creative desktop and web apps written in Rust (PhotoCraft, EffectCraft, WordCraft and others); see [docs/artcraft.md](docs/artcraft.md). craft-home is for anyone who wants to contribute to it with a coding agent, from first-time contributors to experienced engineers. Community: [Discord](https://discord.gg/artcraft).
+
 > **Unofficial.** A personal community project, not made, maintained or endorsed by storytold or the ArtCraft team.
 
 ## Why use it
