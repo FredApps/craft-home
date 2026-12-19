@@ -26,7 +26,7 @@ git -C <craft-home>/repos/<repo> remote -v
 - If `origin` points at `storytold/*`: stop and tell the user.
 - Make local `main` track `upstream/main`, then fast-forward it (§2); fetch first: `git -C <craft-home>/repos/<repo> fetch upstream && git -C <craft-home>/repos/<repo> branch -u upstream/main main`
 - `<craft-home>/repos/craft-contrib` is a read-only copy of the rules, cloned at onboarding with only an `upstream` remote. For a task that changes craft-contrib (e.g. an RFC), find or create the fork as above, then `git -C <craft-home>/repos/craft-contrib remote add origin <url>` (URL format in §6).
-- A clone the user already has elsewhere is left alone; craft-home always uses its own clone in `<craft-home>/repos/`. Branches are made from `upstream/main`, so an outdated fork is fine.
+- A clone the user already has elsewhere is left alone: new worktrees always come from craft-home's own clone in `<craft-home>/repos/`. The exception is a worktree a tool already made from such a clone, which is adopted ("Worktrees made by another tool"). Branches are made from `upstream/main`, so an outdated fork is fine.
 
 ## 2. Start a task worktree
 
@@ -87,6 +87,8 @@ git status --short                 # review every file first
 git add <paths> && git commit -m "<message>"
 git push -u origin "$(git branch --show-current)"   # our <type>/<task>, or the tool's branch
 ```
+
+If `git branch --show-current` prints nothing (a tool's worktree on a detached HEAD), first `git switch -c <type>/<task>` and tell the user.
 
 Add only files that belong to the change, by name. Never add `.env` or other secrets (AGENTS.md rule 6), logs, screenshots or scratch files; if a file looks unrelated, ask the user.
 

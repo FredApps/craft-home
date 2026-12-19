@@ -11,6 +11,6 @@ description: Check for duplicates, existing claims and shared code, then create 
 4. Refresh the standards: `git -C <craft-home>/repos/craft-contrib pull --ff-only -q upstream main || true` (older setups named its storytold remote `origin`: if `git -C <craft-home>/repos/craft-contrib remote` shows `origin` only, run `git -C <craft-home>/repos/craft-contrib remote rename origin upstream` first). For matching issues, read `<craft-home>/repos/craft-contrib/standards/claims.md` and check their claims.
 5. Do the shared-code check per `<craft-home>/docs/shared-code.md`.
 6. Report: duplicates, claims, shared-code finding, and a recommendation (go / join existing / pick another).
-7. If go: create `<craft-home>/work/<task>/TASK.md` from the template in AGENTS.md with status `lookup` and the findings.
+7. If go: pick `<task>`, a short lowercase kebab-case name (`a-z`, `0-9`, `-`; e.g. `brush-smoothing`), since it becomes a folder and branch name. Create `<craft-home>/work/<task>/TASK.md` from the template in AGENTS.md with status `lookup` and the findings.
 8. If the standards want a claim comment: draft it, show it, post with `gh issue comment` only after confirmation, record the link in `claim:`.
-9. Guided: tell the user next is `craft-start`. Experienced: go straight into `craft-start`.
+9. Only if the recommendation was go and the task exists: guided, tell the user next is `craft-start`; experienced, go straight into `craft-start`. Otherwise wait for the user's choice.

@@ -17,6 +17,7 @@ Not apps. For any repo not listed, use `gh repo view storytold/<name>`. Read eac
 | craft-i18n | Shared translations (TSV catalogs) and the CI that checks them | AGENTS.md, ROADMAP.md |
 | craft-fonts | Fonts for the Craft apps | AGENTS.md |
 | craft-font-index | Index of the Google Fonts collection at a pinned commit | README only |
+| craft-font-mirror | Records behind the Craft font mirror: upstream allowlist, family manifests, tombstones | README only |
 
 ## Tooling, CI, bots
 
@@ -64,4 +65,4 @@ storytold forks of upstream projects. Changes usually belong upstream or need ma
 
 ## Out of scope
 
-Legacy and unrelated repos (storyteller-*, fakeyou-*, Unreal plugins, mocap, etc.) are out of scope.
+Legacy and unrelated repos (storyteller-*, fakeyou-*, Unreal plugins, mocap, etc.) are out of scope. `crafthub` is an empty placeholder.
