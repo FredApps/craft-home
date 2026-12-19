@@ -37,7 +37,7 @@ git -C <craft-home>/repos/<repo> worktree add --no-track ../../work/<task>/<repo
 ```
 
 - `-C` makes `<craft-home>/repos/<repo>` the cwd, so `../../work/...` resolves to `<craft-home>/work/...`. Parent dirs are created.
-- The `merge --ff-only` keeps the clone's `main` = `upstream/main`, for tools that branch from `main`. The clone must be on `main` (`git -C <craft-home>/repos/<repo> branch --show-current`). If it isn't on `main`, or the merge isn't a fast-forward, stop and tell the user; never reset it on your own.
+- The `merge --ff-only` keeps the clone's `main` = `upstream/main`, for tools that branch from `main`. The clone must be on `main` (`git -C <craft-home>/repos/<repo> branch --show-current`). If it isn't on `main`, or the merge isn't a fast-forward (the clone's `main` has its own commits), tell the user and go on with `worktree add`: the worktree is based on `upstream/main` anyway. Never reset it on your own.
 - Base is `upstream/main`, never the fork's `main`. `--no-track` keeps the branch from tracking storytold; the first push (§3) sets tracking to `origin`.
 - Several repos in one task: repeat per repo, same `<task>`.
 
@@ -122,4 +122,4 @@ Run these in order and stop at the first failure: if `worktree remove` fails (di
 | Missing `upstream` | `git -C <craft-home>/repos/<repo> remote add upstream https://github.com/storytold/<repo>.git` |
 | Stale worktree (dir deleted by hand) | `git -C <craft-home>/repos/<repo> worktree prune`; list with `git -C <craft-home>/repos/<repo> worktree list` |
 | Branch already exists | Reuse it: `git -C <craft-home>/repos/<repo> worktree add ../../work/<task>/<repo> <type>/<task>`. Check first that it is the same topic (`git log upstream/main..<type>/<task>`); otherwise pick a new task name. |
-| Worktree path already registered | `git worktree list`, then `worktree remove` or `prune` |
+| Worktree path already registered | `git worktree list`. If it is this task's worktree, reuse it (craft-start step 3). Only `prune` entries whose folder is gone; never `worktree remove` one with work in it without the user's OK. |
