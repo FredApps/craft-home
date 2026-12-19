@@ -72,7 +72,7 @@ git remote get-url upstream
 Adopt:
 - `git remote -v`: `origin` = user's fork, `upstream` = storytold (AGENTS.md rule 2). Then `git fetch upstream`.
 - No own commits (`git log upstream/main..HEAD` empty): `git merge --ff-only upstream/main`; if it fails, stop and tell the user.
-- Own commits, no PR open: `git rebase upstream/main`. PR open: `git merge upstream/main`.
+- Own commits, no PR open: `git rebase upstream/main`; if the branch was already pushed, the next push needs `--force-with-lease` (confirm with the user, §4). PR open: `git merge upstream/main`.
 - Keep the tool's branch name; renaming can break the tool. Add the absolute worktree path to TASK.md `worktrees:`.
 
 State: TASK.md and notes always live in `<craft-home>/work/<task>/`, wherever the code is. Our worktree is `work/<task>/<repo>`; a tool's worktree is listed by path.
@@ -82,10 +82,10 @@ Cleanup: never remove or move a worktree you didn't create (path outside `<craft
 ## 3. Work and push
 
 ```sh
-cd work/<task>/<repo>
+cd <worktree>                      # path from TASK.md worktrees:
 git remote -v                      # origin must be the fork
 git add -A && git commit -m "<message>"
-git push -u origin <type>/<task>   # sets tracking to origin
+git push -u origin "$(git branch --show-current)"   # our <type>/<task>, or the tool's branch
 ```
 
 ## 4. Update a branch
