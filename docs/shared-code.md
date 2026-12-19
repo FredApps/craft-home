@@ -19,7 +19,7 @@ gh search code --owner storytold --filename Cargo.toml "<crate>"   # who depends
 ```
 
 - Useful flags: `--repo`, `--owner`, `--language`, `--filename`, `--extension`, `--match file|path`, `-L <n>` (default 30), `--json path,repository,url`.
-- `gh` uses the legacy code search: no regex, results can differ from github.com, and very recent code may be missing. Also read `repos/craft-libs` or the crate's README when a hit looks close.
+- `gh` uses the legacy code search: no regex, results can differ from github.com, and very recent code may be missing. Also read `<craft-home>/repos/craft-libs` or the crate's README when a hit looks close.
 - Try several terms (type names, function names, domain words).
 
 ## Decide
@@ -32,10 +32,10 @@ gh search code --owner storytold --filename Cargo.toml "<crate>"   # who depends
 
 ## Never move code silently
 
-Present the options to the user, wait for the decision, then record it in `work/<task>/TASK.md` under `## Decisions` (what, why, RFC-0010 basis).
+Present the options to the user, wait for the decision, then record it in `<craft-home>/work/<task>/TASK.md` under `## Decisions` (what, why, RFC-0010 basis).
 
 ## Cross-repo order
 
-- One task folder, one worktree per repo: `work/<task>/craft-libs`, `work/<task>/<app>`.
+- One task folder, one worktree per repo: `<craft-home>/work/<task>/craft-libs`, `<craft-home>/work/<task>/<app>`.
 - craft-libs PR first, then the app PR(s) that use it. Each is its own PR; link them to each other.
 - Add all repos to `repos:` and all PRs to `prs:` in TASK.md.

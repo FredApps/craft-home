@@ -1,20 +1,20 @@
 # craft-home
 
 An agentic workflow for contributing to ArtCraft (github.com/storytold). You do the work; the user may never run a command.
-For what ArtCraft is, read `docs/artcraft.md`.
-`<craft-home>` is the path in `~/.config/craft-home/root`: onboarding writes it, and it is the main checkout even when you were started in a worktree of craft-home. Before onboarding, it is the folder holding this `AGENTS.md`. `repos/`, `work/`, `.cache/` and `AGENTS.local.md` always mean `<craft-home>/...`. Never work it out with git from your current folder: inside an app worktree that gives the app's clone.
-On Windows, run `scripts/*.sh` with Git Bash: `sh <script>` in Git Bash, or from PowerShell `& "$env:ProgramFiles\Git\bin\sh.exe" <script>`.
+For what ArtCraft is, read `<craft-home>/docs/artcraft.md`.
+`<craft-home>` is the path in `~/.config/craft-home/root`: onboarding writes it, and it is the main checkout even when you were started in a worktree of craft-home. Before onboarding, it is the folder holding this `AGENTS.md`. `repos/`, `work/`, `.cache/` and `AGENTS.local.md` always mean `<craft-home>/...`; write them as absolute `<craft-home>/...` paths in commands, because your current folder may be an app worktree or a worktree of craft-home. Never work it out with git from your current folder: inside an app worktree that gives the app's clone.
+On Windows, run `<craft-home>/scripts/*.sh` with Git Bash: `sh <script>` in Git Bash, or from PowerShell `& "$env:ProgramFiles\Git\bin\sh.exe" <script>`.
 
 ## Hard rules
 
 1. Before any public action (fork, claim comment, push, opening a PR), show exactly what will happen and wait for the user's confirmation.
 2. `origin` is the user's fork, `upstream` is `storytold/<repo>`. Check `git remote -v` before pushing. Push only to `origin`. Never force-push a branch with an open PR unless the user says so.
-3. Never edit `repos/<repo>`. All changes happen in a worktree: our own at `work/<task>/<repo>`, or one a tool (harness) created (`docs/workflow.md`, Worktrees made by another tool). Branches come from the latest `upstream/main`. Our branch names: `<type>/<task>` (e.g. `feat/brush-smoothing`); a tool's branch keeps its name.
-4. One topic per task and per PR. Before creating a task, check `work/` for an existing one on the same topic.
-5. Keep `work/<task>/TASK.md` current after every step and before the session ends. A new session must be able to continue from it alone.
+3. Never edit `<craft-home>/repos/<repo>`. All changes happen in a worktree: our own at `<craft-home>/work/<task>/<repo>`, or one a tool (harness) created (`<craft-home>/docs/workflow.md`, Worktrees made by another tool). Branches come from the latest `upstream/main`. Our branch names: `<type>/<task>` (e.g. `feat/brush-smoothing`); a tool's branch keeps its name.
+4. One topic per task and per PR. Before creating a task, check `<craft-home>/work/` for an existing one on the same topic.
+5. Keep `<craft-home>/work/<task>/TASK.md` current after every step and before the session ends. A new session must be able to continue from it alone.
 6. Never read or commit `.env` files, tokens, or secrets.
-7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI. Never call `cargo` directly (except `cargo --version`): use `<craft-home>/scripts/cargo.sh <args>`, which uses the shared build cache (`docs/workflow.md`, Build cache).
-8. Follow each repo's own `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`. Contribution rules live in `repos/craft-contrib/standards/`. Follow them; they are not restated here.
+7. Run only the checks scoped to what changed (e.g. `cargo clippy -p <crate>`, `cargo test -p <crate>`). Never run the full CI gate locally; it runs in the PR's CI. Never call `cargo` directly (except `cargo --version`): use `<craft-home>/scripts/cargo.sh <args>`, which uses the shared build cache (`<craft-home>/docs/workflow.md`, Build cache).
+8. Follow each repo's own `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`. Contribution rules live in `<craft-home>/repos/craft-contrib/standards/`. Follow them; they are not restated here.
 9. If `<craft-home>/AGENTS.local.md` exists, read it at session start; never create it anywhere else. It sets the mode (below) and overrides these defaults where it says so.
 
 ## Mode
@@ -29,7 +29,7 @@ Set in `AGENTS.local.md` as `mode: experienced` or `mode: guided`; guided if abs
 
 Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craft-share` -> `craft-review`. `craft-status` anytime.
 
-- `craft-onboard`: once, the first time. Sets up forks and clones in `repos/`.
+- `craft-onboard`: once, the first time. Sets up forks and clones in `<craft-home>/repos/`.
 - `craft-lookup`: before any new work. Checks duplicates, existing claims, and shared code. Creates the task folder and `TASK.md`.
 - `craft-start`: creates the worktree for the task and starts the work.
 - `craft-pr`: when a branch is ready. Prepares the PR for the user's confirmation.
@@ -38,17 +38,17 @@ Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craf
 - `craft-status`: lists tasks and their state.
 - `craft-update`: when craft-home has updates, or the user asks to update it.
 
-If the user asks for work and has not run the previous skill, run it first. If your agent hasn't loaded a skill (e.g. in a fresh worktree of craft-home), read `skills/<name>/SKILL.md` and follow it.
+If the user asks for work and has not run the previous skill, run it first. If your agent hasn't loaded a skill (e.g. in a fresh worktree of craft-home), read `<craft-home>/skills/<name>/SKILL.md` and follow it.
 
-Skills live in `skills/`; edit them only there. `.claude/skills` and `.agents/skills` are gitignored; `scripts/sync-skills.sh` copies each skill there (other skills in those folders are kept, except old `craft-*` copies).
+Skills live in `<craft-home>/skills/`; edit them only there. `.claude/skills` and `.agents/skills` are gitignored; `<craft-home>/scripts/sync-skills.sh` copies each skill there (other skills in those folders are kept, except old `craft-*` copies).
 
 ## Resuming work
 
-Do not read `work/` at session start. When the user wants to continue, run `craft-status`, let them pick a task, then read only that task's `TASK.md`, starting with `## Next`.
+Do not read `<craft-home>/work/` at session start. When the user wants to continue, run `craft-status`, let them pick a task, then read only that task's `TASK.md`, starting with `## Next`.
 
 ## Updates
 
-At session start run `scripts/update-check.sh` (Claude Code runs it via a SessionStart hook and its output appears in context; don't run it twice then). If it prints a line, ask that one question first, before other work: yes -> `craft-update`; no -> `scripts/update-check.sh --decline`.
+At session start run `<craft-home>/scripts/update-check.sh` (Claude Code runs it via a SessionStart hook and its output appears in context; don't run it twice then). If it prints a line, ask that one question first, before other work: yes -> `craft-update`; no -> `<craft-home>/scripts/update-check.sh --decline`.
 
 ## TASK.md format
 
@@ -70,7 +70,7 @@ updated: <YYYY-MM-DD>
 ## Next
 ```
 
-Put longer research and decision write-ups in `work/<task>/notes/`.
+Put longer research and decision write-ups in `<craft-home>/work/<task>/notes/`.
 
 ## Docs
 
@@ -78,11 +78,11 @@ Do not read docs up front; load a doc only when its trigger applies.
 
 | Doc | Read when |
 | --- | --- |
-| `docs/artcraft.md` | user asks what ArtCraft is; during onboarding |
-| `docs/apps.md` | task touches an app, or user is choosing one |
-| `docs/shared.md` | task touches shared crates, translations, fonts, CI, or forked deps |
-| `docs/shared-code.md` | before writing new logic in any app (may belong in craft-libs) |
-| `docs/workflow.md` | anything about forks, worktrees, branches is unclear or broken, or you're in a worktree a tool created |
+| `<craft-home>/docs/artcraft.md` | user asks what ArtCraft is; during onboarding |
+| `<craft-home>/docs/apps.md` | task touches an app, or user is choosing one |
+| `<craft-home>/docs/shared.md` | task touches shared crates, translations, fonts, CI, or forked deps |
+| `<craft-home>/docs/shared-code.md` | before writing new logic in any app (may belong in craft-libs) |
+| `<craft-home>/docs/workflow.md` | anything about forks, worktrees, branches is unclear or broken, or you're in a worktree a tool created |
 
 ## Repos not in the docs
 

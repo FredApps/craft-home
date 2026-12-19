@@ -6,8 +6,8 @@ description: Create the task worktree and begin the work; use after craft-lookup
 # craft-start
 
 1. Read `<craft-home>/work/<task>/TASK.md`; if missing, run `craft-lookup` first.
-2. Ensure `<craft-home>/repos/<repo>` exists (not needed when adopting a tool's worktree); else find the existing fork (or fork) and clone per `docs/workflow.md` §1.
-3. Detect where you are per `docs/workflow.md` "Worktrees made by another tool" (outside craft-home, `<craft-home>` is in `~/.config/craft-home/root`). Inside a tool's linked worktree of the repo: adopt it per that section. Otherwise fast-forward `main` to `upstream/main` and create our worktree per §2. Either way add its absolute path to TASK.md `worktrees:`.
+2. Ensure `<craft-home>/repos/<repo>` exists (not needed when adopting a tool's worktree); else find the existing fork (or fork) and clone per `<craft-home>/docs/workflow.md` §1.
+3. Detect where you are per `<craft-home>/docs/workflow.md` "Worktrees made by another tool" (outside craft-home, `<craft-home>` is in `~/.config/craft-home/root`). Inside a tool's linked worktree of the repo: adopt it per that section. Otherwise fast-forward `main` to `upstream/main` and create our worktree per §2. Either way add its absolute path to TASK.md `worktrees:`.
 4. Read the repo's README, AGENTS.md, CONTRIBUTING.md, ROADMAP.md (whichever exist).
 5. In TASK.md: set status `in-progress`, add the repo to `repos:`, write the plan into `## Next`.
 6. Do the work only in the worktree path from `worktrees:`, never in `<craft-home>/repos/`.
