@@ -33,12 +33,12 @@ git -C repos/<repo> remote -v
 ```sh
 git -C repos/<repo> fetch upstream
 git -C repos/<repo> merge --ff-only upstream/main
-git -C repos/<repo> worktree add ../../work/<task>/<repo> -b <type>/<task> upstream/main
+git -C repos/<repo> worktree add --no-track ../../work/<task>/<repo> -b <type>/<task> upstream/main
 ```
 
 - `-C` makes `repos/<repo>` the cwd, so `../../work/...` resolves to `<root>/work/...`. Parent dirs are created.
 - The `merge --ff-only` keeps the clone's `main` = `upstream/main`, for tools that branch from `main`. The clone must be on `main` (`git -C repos/<repo> branch --show-current`). If it isn't on `main`, or the merge isn't a fast-forward, stop and tell the user; never reset it on your own.
-- Base is `upstream/main`, never the fork's `main`.
+- Base is `upstream/main`, never the fork's `main`. `--no-track` keeps the branch from tracking storytold; the first push (§3) sets tracking to `origin`.
 - Several repos in one task: repeat per repo, same `<task>`.
 
 ## Build cache
