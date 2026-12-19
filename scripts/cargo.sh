@@ -13,6 +13,7 @@ git rev-parse --show-toplevel >/dev/null 2>&1 || { echo "$where" >&2; exit 2; }
 gitdir=$(git rev-parse --path-format=absolute --git-dir)
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 [ "$gitdir" != "$common" ] || { echo "$where" >&2; exit 2; }
+[ ! -f "$(git rev-parse --show-toplevel)/scripts/sync-skills.sh" ] || { echo "$where" >&2; exit 2; }   # a worktree of craft-home
 repo=$(git remote get-url upstream 2>/dev/null | sed 's|/*$||; s|.*[/:]||; s|\.git$||')
 [ -n "$repo" ] || repo=$(basename "$(dirname "$common")")
 case "$repo" in ""|.|/) echo "cargo.sh: cannot determine <repo>" >&2; exit 2 ;; esac
