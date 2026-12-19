@@ -35,14 +35,21 @@ now=$(date +%s)
 if [ "${1:-}" = "--force" ] || [ $((now - checked)) -ge 86400 ]; then
   t=
   command -v timeout >/dev/null 2>&1 && t="timeout 10"
-  GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=8" \
-    $t git -C "$root" fetch -q origin main </dev/null >/dev/null 2>&1
-  checked=$now
-  save
+  # Only a successful fetch starts the next 24h wait; offline, retry next session.
+  # lowSpeed* stops a stalled HTTPS fetch where `timeout` is missing (macOS).
+  if GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=8" \
+    $t git -C "$root" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 \
+    fetch -q origin main </dev/null >/dev/null 2>&1; then
+    checked=$now
+    save
+  fi
   head=$(git -C "$root" rev-parse -q --verify origin/main 2>/dev/null)
 fi
 
 [ -n "$head" ] && [ "$head" != "$declined" ] || exit 0
+# Updates apply to main only; another branch checked out means someone is
+# working on craft-home itself.
+[ "$(git -C "$root" branch --show-current 2>/dev/null)" = main ] || exit 0
 n=$(git -C "$root" rev-list --count HEAD..origin/main 2>/dev/null)
 case "$n" in ""|0|*[!0-9]*) exit 0 ;; esac
 echo "craft-home update available: $n new commit(s). Ask the user once: \"craft-home has updates ($n new commit(s)). Update now?\" Yes -> run craft-update. No -> run scripts/update-check.sh --decline."
