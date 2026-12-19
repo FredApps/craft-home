@@ -2,7 +2,7 @@
 
 ArtCraft (github.com/storytold) is "an intentional crafting engine for artists, designers, and filmmakers" (repo `artcraft`, README tagline: "The IDE for artists").
 The Craft apps are a suite of independent creative desktop and web applications written in Rust (PhotoCraft, WordCraft, EffectCraft, VectorCraft and others). Each works alone; they share libraries, tools and rules.
-AI-assisted contributions, including coding agents, are welcome (RFC-0072 in craft-contrib).
+AI-assisted contributions, including coding agents, are welcome (craft-contrib README); RFC-0072 sets the rules that apply to them.
 App list: `docs/apps.md`. Shared repos: `docs/shared.md`.
 
 ## Where things live
