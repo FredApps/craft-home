@@ -26,6 +26,7 @@ git -C repos/<repo> remote -v
 - Expected `remote -v`: `origin` = `<user>/<fork>`, `upstream` = `storytold/<repo>`.
 - If `origin` points at `storytold/*`: stop and tell the user.
 - Make local `main` track `upstream/main`, then fast-forward it (§2); fetch first: `git -C repos/<repo> fetch upstream && git -C repos/<repo> branch -u upstream/main main`
+- `repos/craft-contrib` is a read-only copy of the rules, cloned at onboarding with only an `upstream` remote. For a task that changes craft-contrib (e.g. an RFC), find or create the fork as above, then `git -C repos/craft-contrib remote add origin <url>` (URL format in §6).
 - A clone the user already has elsewhere is left alone; craft-home always uses its own clone in `repos/`. Branches are made from `upstream/main`, so an outdated fork is fine.
 
 ## 2. Start a task worktree

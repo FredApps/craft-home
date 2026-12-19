@@ -69,7 +69,7 @@ Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard m
 
 ## How it works
 
-- Your forks are cloned into `repos/` and never edited.
+- Your forks are cloned into `repos/` and never edited, next to a read-only copy of craft-contrib (the contribution rules), refreshed before each new task and PR.
 - Each task gets `work/<task>/` with its own git worktree(s) and a `TASK.md`, so any new session can pick up where the last one stopped.
 - Nothing public (fork, comment, push, PR) happens without your confirmation.
 - When craft-home has updates, the agent asks once at the start of a session, summarizes them, and updates only if you agree. Claude Code runs this check automatically (a session-start hook); other agents run it because `AGENTS.md` tells them to, so if yours skips it, ask it to "update craft-home".
