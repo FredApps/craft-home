@@ -9,7 +9,8 @@
 # (lines checked=<unix time>, declined=<sha>). Silent when there is nothing to say;
 # never fails or blocks (always exit 0, offline is fine). Also refreshes this
 # checkout's skill copies (scripts/sync-skills.sh).
-sh "$(dirname "$0")/sync-skills.sh" >/dev/null 2>&1 || true
+sh "$(dirname "$0")/sync-skills.sh" >/dev/null 2>&1 ||
+  echo "craft-home skill copies were not refreshed. Run sh \"$(cd "$(dirname "$0")" && pwd -P)/sync-skills.sh\"; if skills changed, ask the user to reopen the session."
 root=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd -P) || exit 0
 gitdir=$(git -C "$root" rev-parse --path-format=absolute --git-dir 2>/dev/null) || exit 0
 common=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0

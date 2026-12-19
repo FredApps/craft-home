@@ -29,7 +29,7 @@ until mkdir "$lock" 2>/dev/null; do
   # Another sync is running (maybe started before a pull): wait for it, then
   # sync again, so the copies match skills/ as it is now. Give up after 10 s.
   i=$((i + 1))
-  [ "$i" -le 10 ] || exit 0
+  [ "$i" -le 10 ] || { echo "sync-skills: another sync is still running; skill copies not refreshed, run this again" >&2; exit 3; }
   sleep 1
 done
 tmp="$root/.cache/skill.$$"
