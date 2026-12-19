@@ -64,7 +64,7 @@ Open your agent in that folder and run `/craft-onboard` (or ask it to "onboard m
 ## Agents and tools
 
 - Works with any coding agent that reads `AGENTS.md`. Skills load automatically in Claude Code (`.claude/skills`) and Codex (`.agents/skills`); in other agents, ask it to follow `skills/<name>/SKILL.md`.
-- Skills live in `skills/`. `.claude/skills` and `.agents/skills` are copies made by `scripts/sync-skills.sh` (no symlinks, so Windows works too); they refresh at every session start and after each update.
+- Skills live in `skills/`. `.claude/skills` and `.agents/skills` hold copies made by `scripts/sync-skills.sh` (no symlinks, so Windows works too); they refresh at every session start and after each update. Your own skills in those folders are kept; don't name them `craft-*`.
 - Works inside tools that run agents in their own worktrees, such as T3 Code, Orca or herdr: the agent uses the tool's worktree and branch instead of creating its own, and never deletes a worktree it didn't create.
 
 ## How it works

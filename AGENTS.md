@@ -39,7 +39,7 @@ Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craf
 
 If the user asks for work and has not run the previous skill, run it first.
 
-Skills live in `skills/`; edit them only there. `.claude/skills` and `.agents/skills` are gitignored copies made by `scripts/sync-skills.sh`.
+Skills live in `skills/`; edit them only there. `.claude/skills` and `.agents/skills` are gitignored; `scripts/sync-skills.sh` copies each skill there (other skills in those folders are kept, except old `craft-*` copies).
 
 ## Resuming work
 

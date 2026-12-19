@@ -1,20 +1,39 @@
 #!/bin/sh
-# Copy skills/ into the folders agents load skills from: .claude/skills (Claude
-# Code) and .agents/skills (Codex). Real copies, not symlinks, so it also works
-# on Windows. Edit skills/ only: the copies are gitignored and replaced here.
+# Copy each skill in skills/ into the folders agents load skills from:
+# .claude/skills (Claude Code) and .agents/skills (Codex). Real copies, not
+# symlinks, so it also works on Windows. Edit skills/ only: the copies are
+# replaced here. Other skills in those folders are left alone, except copies
+# named craft-* that no longer exist in skills/ (removed upstream).
 # Runs at onboarding, after craft-update, and at every session start
-# (update-check.sh). Skips folders that are already up to date.
+# (update-check.sh). Skips skills that are already up to date.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd -P)
-tmp="$root/.cache/skills.$$"
-trap 'rm -rf "$tmp"' EXIT
-# ponytail: no lock; two sessions starting at once may both copy, the last one
-# wins and the next run repairs any mix-up (checked by the diff below).
-for d in "$root/.claude" "$root/.agents"; do
-  diff -r "$root/skills" "$d/skills" >/dev/null 2>&1 && continue
-  mkdir -p "$d" "$root/.cache"
-  rm -rf "$tmp"
-  cp -R "$root/skills" "$tmp"
-  rm -rf "$d/skills"
-  mv "$tmp" "$d/skills"
+mkdir -p "$root/.cache"
+lock="$root/.cache/sync-skills.lock"
+if ! mkdir "$lock" 2>/dev/null; then
+  # Another session is syncing now and produces the same result. A lock older
+  # than a minute is left over from a killed run: take it over.
+  [ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ] || exit 0
+  rm -rf "$lock"
+  mkdir "$lock" 2>/dev/null || exit 0
+fi
+tmp="$root/.cache/skill.$$"
+trap 'rm -rf "$tmp" "$lock"' EXIT
+for d in "$root/.claude/skills" "$root/.agents/skills"; do
+  # Older checkouts had these as symlinks to skills/ (or, on Windows, as small
+  # text files): remove the link itself, never what it points to.
+  if [ -L "$d" ] || [ -f "$d" ]; then rm -f "$d"; fi
+  mkdir -p "$d"
+  for c in "$d"/craft-*; do
+    if [ -d "$c" ] && [ ! -d "$root/skills/${c##*/}" ]; then rm -rf "$c"; fi
+  done
+  for s in "$root"/skills/*/; do
+    s=${s%/}
+    n=${s##*/}
+    diff -r "$s" "$d/$n" >/dev/null 2>&1 && continue
+    rm -rf "$tmp"
+    cp -R "$s" "$tmp"
+    rm -rf "$d/$n"
+    mv "$tmp" "$d/$n"
+  done
 done
