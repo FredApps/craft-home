@@ -83,9 +83,12 @@ Cleanup: never remove or move a worktree you didn't create (path outside `<craft
 ```sh
 cd <worktree>                      # path from TASK.md worktrees:
 git remote -v                      # origin must be the fork
-git add -A && git commit -m "<message>"
+git status --short                 # review every file first
+git add <paths> && git commit -m "<message>"
 git push -u origin "$(git branch --show-current)"   # our <type>/<task>, or the tool's branch
 ```
+
+Add only files that belong to the change, by name. Never add `.env` or other secrets (AGENTS.md rule 6), logs, screenshots or scratch files; if a file looks unrelated, ask the user.
 
 ## 4. Update a branch
 
