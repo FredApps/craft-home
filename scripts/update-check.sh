@@ -46,6 +46,8 @@ if [ "${1:-}" = "--force" ] || [ $((now - checked)) -ge 86400 ]; then
   # lowSpeed* stops a stalled HTTPS fetch where `timeout` is missing (macOS).
   # Keep the user's own SSH command (key, agent), just make it non-interactive.
   ssh=${GIT_SSH_COMMAND:-$(git -C "$root" config core.sshCommand 2>/dev/null || echo ssh)}
+  # $t is a word list (empty or "timeout 10"): it must split.
+  # shellcheck disable=SC2086
   if GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="$ssh -o BatchMode=yes -o ConnectTimeout=8" \
     $t git -C "$root" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 \
     fetch -q origin main </dev/null >/dev/null 2>&1; then
