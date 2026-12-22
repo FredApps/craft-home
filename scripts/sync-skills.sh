@@ -3,7 +3,7 @@
 # .claude/skills (Claude Code) and .agents/skills (Codex). Real copies, not
 # symlinks, so it also works on Windows. Edit skills/ only: the copies are
 # replaced here. Other skills in those folders are left alone, except copies
-# named craft-* that no longer exist in skills/ (removed upstream).
+# of skills this script synced before that craft-home has since removed.
 # Runs at onboarding, after craft-update, and at every session start
 # (update-check.sh). Skips skills that are already up to date.
 # --record-root (onboarding) also writes the main craft-home checkout to
@@ -22,10 +22,28 @@ if [ "${1:-}" = --record-root ]; then
 fi
 mkdir -p "$root/.cache"
 lock="$root/.cache/sync-skills.lock"
+names="$root/.cache/sync-skills.names"
+release() {
+  rm -rf "$tmp"
+  # Remove the lock only if this run still owns it.
+  if [ "$(cat "$lock/pid" 2>/dev/null)" = "$$" ]; then rm -rf "$lock"; fi
+}
 i=0
 until mkdir "$lock" 2>/dev/null; do
-  # A lock older than a minute is left over from a killed run: take it over.
-  if [ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then rm -rf "$lock"; continue; fi
+  # A lock older than a minute is left over from a killed run. Take it over
+  # by renaming it aside: only one rename can succeed. Then check the renamed
+  # copy, since a live lock may have been made just now: put that one back.
+  if [ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
+    aside="$root/.cache/sync-skills.stale.$$"
+    if mv "$lock" "$aside" 2>/dev/null; then
+      if [ -n "$(find "$aside" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
+        rm -rf "$aside"
+      else
+        mv "$aside" "$lock" 2>/dev/null || rm -rf "$aside"
+      fi
+    fi
+    continue
+  fi
   # Another sync is running (maybe started before a pull): wait for it, then
   # sync again, so the copies match skills/ as it is now. Give up after 10 s.
   i=$((i + 1))
@@ -33,15 +51,20 @@ until mkdir "$lock" 2>/dev/null; do
   sleep 1
 done
 tmp="$root/.cache/skill.$$"
-trap 'rm -rf "$tmp" "$lock"' EXIT
+trap release EXIT
+printf '%s\n' "$$" > "$lock/pid"
 for d in "$root/.claude/skills" "$root/.agents/skills"; do
   # Older checkouts had these as symlinks to skills/ (or, on Windows, as small
   # text files): remove the link itself, never what it points to.
   if [ -L "$d" ] || [ -f "$d" ]; then rm -f "$d"; fi
   mkdir -p "$d"
-  for c in "$d"/craft-*; do
-    if [ -d "$c" ] && [ ! -d "$root/skills/${c##*/}" ]; then rm -rf "$c"; fi
-  done
+  # Remove only the names this script synced last time (recorded in .cache/)
+  # that craft-home no longer ships. A user's own skills are never listed.
+  if [ -f "$names" ]; then
+    while read -r n; do
+      if [ -n "$n" ] && [ ! -d "$root/skills/$n" ] && [ -d "$d/$n" ]; then rm -rf "${d:?}/${n:?}"; fi
+    done < "$names"
+  fi
   for s in "$root"/skills/*/; do
     s=${s%/}
     n=${s##*/}
@@ -49,6 +72,10 @@ for d in "$root/.claude/skills" "$root/.agents/skills"; do
     rm -rf "$tmp"
     cp -R "$s" "$tmp"
     rm -rf "${d:?}/${n:?}"
+    # Fail rather than nest the copy if another sync placed the folder meanwhile.
+    if [ -e "$d/$n" ]; then echo "sync-skills: $d/$n appeared during the sync; not replacing it, run this again" >&2; exit 1; fi
     mv "$tmp" "$d/$n"
   done
 done
+for s in "$root"/skills/*/; do s=${s%/}; printf '%s\n' "${s##*/}"; done > "$names.tmp"
+mv "$names.tmp" "$names"
