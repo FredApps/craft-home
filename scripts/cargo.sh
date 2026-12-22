@@ -3,11 +3,38 @@
 # Works from any linked git worktree of a Craft app clone, wherever a harness
 # created it. Refuses the main clone. <repo> comes from the `upstream` remote
 # (fallback: the folder name of the main clone).
+# `cargo.sh --prune`: lists build folders of worktrees that no longer exist,
+# with sizes, and removes them after confirmation.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 # From a worktree of craft-home itself, use the main checkout's cache.
 if c=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) &&
   [ -f "$(dirname "$c")/scripts/cargo.sh" ]; then root=$(dirname "$c"); fi
+prune() {
+  orphans=
+  for own in "$root"/.cache/target/*/.craft-home/*; do
+    [ -d "$own" ] || continue
+    if [ ! -f "$own/worktree" ]; then
+      echo "kept, no worktree record (made before --prune existed; remove by hand if unused): $own"
+      continue
+    fi
+    [ -e "$(cat "$own/worktree")" ] && continue
+    orphans="$orphans$own
+"
+  done
+  if [ -z "$orphans" ]; then echo "cargo.sh: no build folders of removed worktrees"; return 0; fi
+  total=0
+  printf '%s' "$orphans" | while IFS= read -r own; do
+    printf '%8s  %s  (worktree %s is gone)\n' "$(du -sh "$own" | cut -f1)" "$own" "$(cat "$own/worktree")"
+  done
+  total=$(printf '%s' "$orphans" | while IFS= read -r own; do du -sk "$own" | cut -f1; done | awk '{s += $1} END {printf "%.1f", s / 1024}')
+  printf 'Remove these folders (%s MB)? [y/N] ' "$total"
+  read -r ans || ans=
+  case "$ans" in y|Y|yes) ;; *) echo "cargo.sh: nothing removed"; return 0 ;; esac
+  printf '%s' "$orphans" | while IFS= read -r own; do rm -rf "$own"; done
+  echo "cargo.sh: removed, reclaimed $total MB"
+}
+if [ "${1:-}" = --prune ]; then prune; exit 0; fi
 where="cargo.sh: run inside a worktree of an app repo (not its main clone, not craft-home); now in $(pwd -P)"
 git rev-parse --show-toplevel >/dev/null 2>&1 || { echo "$where" >&2; exit 2; }
 gitdir=$(git rev-parse --path-format=absolute --git-dir)
@@ -25,6 +52,9 @@ cache="$root/.cache/target/$repo"
 id=$(git rev-parse --show-toplevel | cksum | cut -d' ' -f1)
 own="$cache/.craft-home/$id"
 wrap="$own/rustc"
+# Record the worktree path, so --prune can tell when it is gone.
+mkdir -p "$own"
+[ -f "$own/worktree" ] || git rev-parse --show-toplevel > "$own/worktree"
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*)
     # Windows: cargo can't run a shell-script wrapper, so this worktree gets its

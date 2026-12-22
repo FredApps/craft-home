@@ -11,7 +11,7 @@ ArtCraft is an open source suite of creative desktop and web apps written in Rus
 - Reuses the forks you already have.
 - Checks for duplicate issues, PRs and existing claims before you start.
 - One worktree per task with saved state, so you can switch tasks or continue in a new session.
-- Shared Rust build cache: builds and tests in a new task reuse the dependencies already built (clippy, and everything on Windows, keeps a cache per task).
+- Shared Rust build cache: builds and tests in a new task reuse the dependencies already built (clippy, and everything on Windows, keeps a cache per worktree; `scripts/cargo.sh --prune` removes the caches of deleted worktrees).
 - PRs drafted to the ArtCraft contribution standards, plus CI and review follow-up.
 - Guided mode for newer developers, terse mode for experienced engineers.
 

@@ -52,7 +52,9 @@ git -C <craft-home>/repos/<repo> worktree add --no-track ../../work/<task>/<repo
 - Only `build`, `check`, `test`, `run` and `bench` use the shared build dir. Everything else (`clippy`, `xtask`, `doc`, aliases) gets its own folder per worktree (`<craft-home>/.cache/target/<repo>/.craft-home/<id>/isolated`), because clippy replaces the wrapper and rustdoc ignores it; the first such run in a worktree builds the dependencies there once.
 - On Windows, cargo can't run that wrapper, so every command uses the worktree's own folder: dependencies build once per worktree.
 - Cargo locks the folder: parallel builds of the same repo wait for each other.
-- Cleanup of a task does not delete the cache, and the cache grows with each worktree (one copy of the repo's own crates per worktree). To reclaim disk, `rm -rf <craft-home>/.cache/target/<repo>` (ask the user first).
+- Cleanup of a task does not delete the cache. The cache grows with each worktree: its `target/` holds a copy of the repo's own crates, and its `isolated/` folder (and on Windows, every command's folder) holds a full build of the third-party dependencies too.
+- `<craft-home>/scripts/cargo.sh --prune` lists the `.craft-home/<id>` folders of worktrees that no longer exist (including ones a harness removed), with sizes, and removes them after you confirm. Each folder records its worktree path in `worktree`; folders made before that record existed are listed as kept, and you can remove them by hand if unused.
+- To reclaim everything, `rm -rf <craft-home>/.cache/target/<repo>` (ask the user first).
 
 ## Worktrees made by another tool
 
