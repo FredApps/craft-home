@@ -108,16 +108,44 @@ Before a rebase of an already pushed branch with no PR, push needs `--force-with
 
 ## 5. Cleanup (PR merged or closed; ask the user first)
 
+Check first, read-only. For each path in TASK.md `worktrees:` under `<craft-home>/work/` (`<repo>` = its last part):
+
+```sh
+git -C <craft-home>/work/<task>/<repo> status --short                 # must print nothing
+git -C <craft-home>/repos/<repo> log --oneline origin/<type>/<task>..<type>/<task>   # unpushed commits
+```
+
+If `origin/<type>/<task>` does not exist (never pushed), list `upstream/main..<type>/<task>` instead. For each URL in `prs:`: `gh pr view <url> --json state --jq .state` (MERGED, CLOSED or OPEN).
+
+Show the user the status output, the unpushed commits, the PR states, and that `<craft-home>/work/<task>` (TASK.md and `notes/`) will be deleted. Ask for confirmation.
+
+- Dirty worktree: stop, tell the user, keep the task folder. Never `--force` without the user's OK.
+- Unpushed commits: stop and ask separately, listing them. Only then delete that branch.
+
+Remove each worktree, one repo at a time. Stop at the first failure:
+
 ```sh
 (cd "<craft-home>/work/<task>/<repo>" && "<craft-home>/scripts/cargo.sh" clean) || true   # mbx clean, before `worktree remove`; keeps the shared store
-git -C <craft-home>/repos/<repo> worktree remove ../../work/<task>/<repo>
+git -C <craft-home>/repos/<repo> worktree remove <craft-home>/work/<task>/<repo>
+```
+
+Then, per repo with no unpushed commits (or with the user's separate OK), delete the branch. Only after its worktree is removed:
+
+```sh
 git -C <craft-home>/repos/<repo> branch -D <type>/<task>   # -d fails after squash merges
+```
+
+Delete the task folder only if every path in `worktrees:` is gone and every PR in `prs:` is MERGED or CLOSED:
+
+```sh
 rm -r <craft-home>/work/<task>                             # includes TASK.md and notes/
 ```
 
+Otherwise keep the folder: remove the gone paths from `worktrees:` in TASK.md and write the blocker in `## Next`.
+
 Only for worktrees under `<craft-home>/work/`; see "Worktrees made by another tool". The shared store stays in the cache, so the next task on that app reuses it (Build cache).
 
-Run these in order and stop at the first failure: if `worktree remove` fails (dirty tree), tell the user and do not delete `<craft-home>/work/<task>`; never add `--force` without the user's OK. Optionally delete the remote branch: `git -C <craft-home>/repos/<repo> push origin --delete <type>/<task>` (confirm first).
+Optionally delete the remote branch: `git -C <craft-home>/repos/<repo> push origin --delete <type>/<task>` (confirm first).
 
 ## 6. Recovery
 
