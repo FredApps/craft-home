@@ -27,7 +27,7 @@ Set in `AGENTS.local.md` as `mode: experienced` or `mode: guided`; guided if abs
 
 ## Skills
 
-Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craft-share` -> `craft-review`. `craft-status` anytime.
+Order: `craft-onboard` -> `craft-lookup` -> `craft-start` -> `craft-pr` -> `craft-share` -> `craft-review`. `craft-status` anytime. `craft-share` announces only PRs with passing checks; run `craft-review` first when CI fails.
 
 - `craft-onboard`: once, the first time. Sets up forks and clones in `<craft-home>/repos/`.
 - `craft-lookup`: before any new work. Checks duplicates, existing claims, and shared code. Creates the task folder and `TASK.md`.
@@ -61,7 +61,8 @@ worktrees: []   # absolute paths
 issue: <storytold/repo#N or none>
 claim: <link or none>
 prs: []
-shared: <YYYY-MM-DD or none>
+shared: <YYYY-MM-DD or none>   # set when every PR in prs: is in shared-prs:
+shared-prs: []   # PR URLs already posted to #dev-testing
 updated: <YYYY-MM-DD>
 ---
 ## Goal
