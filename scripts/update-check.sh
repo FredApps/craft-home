@@ -6,9 +6,12 @@
 #   --decline  remember the current origin/main so it is not announced again
 # <craft-home> is the MAIN checkout: found from this script's location, and if
 # that is a linked worktree, the main worktree. State: <craft-home>/.cache/update-check
-# (lines checked=<unix time>, declined=<sha>). Silent when there is nothing to say;
-# never fails or blocks (always exit 0, offline is fine). Also refreshes this
-# checkout's skill copies (scripts/sync-skills.sh).
+# (lines checked=<unix time of last good fetch>, declined=<sha>, failing=<unix time
+# fetches started failing, empty while they work>, warned=<unix time of last stale
+# notice>). Silent when there is nothing to say; never fails (always exit 0, offline
+# is fine). Blocks at most about 20 s: the fetch is stopped after 10 s by a watchdog
+# (no `timeout` on macOS), and sync-skills waits up to 10 s on its lock first. Also
+# refreshes this checkout's skill copies (scripts/sync-skills.sh).
 sh "$(dirname "$0")/sync-skills.sh" >/dev/null 2>&1 ||
   echo "craft-home skill copies were not refreshed. Run sh \"$(cd "$(dirname "$0")" && pwd -P)/sync-skills.sh\"; if skills changed, ask the user to reopen the session."
 root=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd -P) || exit 0
@@ -23,16 +26,23 @@ if [ -n "$rec" ] && [ "$( (cd "$rec" 2>/dev/null && pwd -P) )" != "$root" ]; the
 fi
 state="$root/.cache/update-check"
 mkdir -p "$root/.cache" 2>/dev/null || exit 0
-checked=0 declined=
-if [ -f "$state" ]; then
-  checked=$(sed -n 's/^checked=//p' "$state")
-  declined=$(sed -n 's/^declined=//p' "$state")
-fi
-case "$checked" in ""|*[!0-9]*) checked=0 ;; esac
-save() { printf 'checked=%s\ndeclined=%s\n' "$checked" "$declined" > "$state" 2>/dev/null; }
+# Re-read the state file before every write: another session may have run
+# --decline or a fetch while this one was waiting on the network.
+load() {
+  checked=$(sed -n 's/^checked=//p' "$state" 2>/dev/null)
+  declined=$(sed -n 's/^declined=//p' "$state" 2>/dev/null)
+  failing=$(sed -n 's/^failing=//p' "$state" 2>/dev/null)
+  warned=$(sed -n 's/^warned=//p' "$state" 2>/dev/null)
+  case "$checked" in ""|*[!0-9]*) checked=0 ;; esac
+  case "$failing" in ""|*[!0-9]*) failing= ;; esac
+  case "$warned" in ""|*[!0-9]*) warned=0 ;; esac
+}
+save() { printf 'checked=%s\ndeclined=%s\nfailing=%s\nwarned=%s\n' "$checked" "$declined" "$failing" "$warned" > "$state" 2>/dev/null; }
+load
 head=$(git -C "$root" rev-parse -q --verify origin/main 2>/dev/null)
 
 if [ "${1:-}" = "--decline" ]; then
+  load
   declined=$head
   save
   exit 0
@@ -40,21 +50,40 @@ fi
 
 now=$(date +%s)
 if [ "${1:-}" = "--force" ] || [ $((now - checked)) -ge 86400 ]; then
-  t=
-  command -v timeout >/dev/null 2>&1 && t="timeout 10"
   # Only a successful fetch starts the next 24h wait; offline, retry next session.
-  # lowSpeed* stops a stalled HTTPS fetch where `timeout` is missing (macOS).
   # Keep the user's own SSH command (key, agent), just make it non-interactive.
   ssh=${GIT_SSH_COMMAND:-$(git -C "$root" config core.sshCommand 2>/dev/null || echo ssh)}
-  # $t is a word list (empty or "timeout 10"): it must split.
-  # shellcheck disable=SC2086
-  if GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="$ssh -o BatchMode=yes -o ConnectTimeout=8" \
-    $t git -C "$root" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 \
-    fetch -q origin main </dev/null >/dev/null 2>&1; then
+  # Portable watchdog: stop the fetch after 10 s, wherever it stalls (connect,
+  # TLS, or mid-transfer). http.lowSpeed* alone does not bound connect stalls.
+  GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="$ssh -o BatchMode=yes -o ConnectTimeout=8" \
+    git -C "$root" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 \
+    fetch -q origin main </dev/null >/dev/null 2>&1 &
+  f=$!
+  ( sleep 10; kill "$f" 2>/dev/null ) >/dev/null 2>&1 &
+  w=$!
+  if wait "$f" 2>/dev/null; then ok=1; else ok=; fi
+  kill "$w" 2>/dev/null
+  load
+  if [ -n "$ok" ]; then
     checked=$now
-    save
+    failing=
+  else
+    failing=${failing:-$now}
   fi
+  save
   head=$(git -C "$root" rev-parse -q --verify origin/main 2>/dev/null)
+fi
+
+# Fetches failing for a week: say so, at most once a day, so the user learns
+# why craft-home is stale. Clears itself when a fetch works again.
+base=$checked
+[ "$base" -gt 0 ] || base=$failing
+if [ -n "$failing" ] && [ $((now - base)) -ge 604800 ] && [ $((now - warned)) -ge 86400 ]; then
+  d=$(date -d "@$base" +%Y-%m-%d 2>/dev/null || date -r "$base" +%Y-%m-%d 2>/dev/null)
+  echo "craft-home could not check for updates since $d; run \`git -C $root fetch origin main\` to see why."
+  load
+  warned=$now
+  save
 fi
 
 [ -n "$head" ] && [ "$head" != "$declined" ] || exit 0
