@@ -88,11 +88,13 @@ Cleanup: never remove or move a worktree you didn't create (path outside `<craft
 
 ```sh
 cd <worktree>                      # path from TASK.md worktrees:
-git remote -v                      # origin must be the fork
+git remote get-url origin          # must be <user>/<fork>: stop rule below
 git status --short                 # review every file first
 git add <paths> && git commit -m "<message>"
 git push -u origin "$(git branch --show-current)"   # our <type>/<task>, or the tool's branch
 ```
+
+Stop rule, before every push (a public action, AGENTS.md rule 1): show the user the literal `origin` URL and the branch. Stop and do not push if `origin` is `storytold/*` or not the user's fork (§1). Fix the remote (§6) only with the user's OK.
 
 If `git branch --show-current` prints nothing (a tool's worktree on a detached HEAD), first `git switch -c <type>/<task>` and tell the user.
 
