@@ -15,4 +15,4 @@ description: Follow up on an open PR's CI results and review comments; use when 
 5. Report one numbered list, CI first then comments, each with its proposal. Then stop: the user controls the review. Never start fixing or replying on your own, in any mode.
 6. Only for the items the user picks: apply the code changes in the worktree, run the scoped checks (AGENTS.md rule 7), commit, and show the diff.
 7. Public actions need the user's confirmation (AGENTS.md rule 1); show each reply text before posting: push per `<craft-home>/docs/workflow.md` §3 (no force-push on an open PR), then post replies with `gh pr comment <url> --body-file <file>`, or in a thread with `gh api repos/storytold/<repo>/pulls/<n>/comments/<id>/replies -F body=@<file>` (reply text saved in a file first, so quotes and newlines survive). Never resolve threads for reviewers. Report only what actually happened.
-8. Update TASK.md (`## Done`, `## Next`). Guided: say what is left. Experienced: results only.
+8. Update TASK.md (`## Done`, `## Next`; re-read first, AGENTS.md rule 5). Guided: say what is left. Experienced: results only.

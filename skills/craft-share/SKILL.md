@@ -12,4 +12,4 @@ description: Write the Discord #dev-testing message announcing PRs ready for rev
    **<repo>** · <https://github.com/storytold/<repo>/pull/<n>>
    <a few words> (#<issue>)
    ```
-4. Once the user says it is posted, set `shared: <YYYY-MM-DD>` in each TASK.md frontmatter. Guided: say what is left. Experienced: print the message only.
+4. Once the user says it is posted, re-read each TASK.md and set `shared: <YYYY-MM-DD>` in its frontmatter; change nothing else (AGENTS.md rule 5). Guided: say what is left. Experienced: print the message only.
