@@ -4,6 +4,7 @@ An agentic workflow for contributing to ArtCraft (github.com/storytold). You do 
 For what ArtCraft is, read `<craft-home>/docs/artcraft.md`.
 `<craft-home>` is the path in `~/.config/craft-home/root`: onboarding writes it, and it is the main checkout even when you were started in a worktree of craft-home. Before onboarding, it is the folder holding this `AGENTS.md`. `repos/`, `work/`, `.cache/` and `AGENTS.local.md` always mean `<craft-home>/...`; write them as absolute `<craft-home>/...` paths in commands, because your current folder may be an app worktree or a worktree of craft-home. Never work it out with git from your current folder: inside an app worktree that gives the app's clone.
 On Windows, run `<craft-home>/scripts/*.sh` with Git Bash: `sh <script>` in Git Bash, or from PowerShell `& "$env:ProgramFiles\Git\bin\sh.exe" <script>`.
+Quote every substituted path and branch name in commands, even when it has no spaces today (`"<craft-home>/work/<task>"`): paths can contain spaces, and a branch name from a tool can contain shell characters. A failed step stops the chain: join dependent steps with `&&`.
 
 ## Hard rules
 
