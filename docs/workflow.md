@@ -103,10 +103,10 @@ Add only files that belong to the change, by name. Never add `.env` or other sec
 Before any rebase, merge or force-push, check for an open PR live, not from TASK.md (`<user>` from §1):
 
 ```sh
-gh pr list --repo storytold/<repo> --head <user>:<branch> --state open --json number,url
+gh pr list --repo storytold/<repo> --head <branch> --state open --json number,url,headRepositoryOwner
 ```
 
-Show the result to the user. Any hit means a PR is open, whatever TASK.md `prs:` says (it may be empty: the PR was opened in the GitHub UI, or the TASK.md update was lost).
+`--head` takes the branch name alone; `<user>:<branch>` matches nothing. Show the result to the user. A hit whose `headRepositoryOwner.login` is `<user>` means a PR is open, whatever TASK.md `prs:` says (it may be empty: the PR was opened in the GitHub UI, or the TASK.md update was lost).
 
 No PR open:
 
