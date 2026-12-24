@@ -108,44 +108,52 @@ Before a rebase of an already pushed branch with no PR, push needs `--force-with
 
 ## 5. Cleanup (PR merged or closed; ask the user first)
 
-Check first, read-only. For each path in TASK.md `worktrees:` under `<craft-home>/work/` (`<repo>` = its last part):
+Only our worktrees, under `<craft-home>/work/`, are removed. A path in `worktrees:` outside it was made by a tool ("Worktrees made by another tool"): never remove it or its branch, and it doesn't block deleting the task folder; tell the user the tool's worktree is left for the tool to clean up.
+
+Check first, read-only. For each URL in TASK.md `prs:`:
 
 ```sh
-git -C <craft-home>/work/<task>/<repo> status --short                 # must print nothing
-git -C <craft-home>/repos/<repo> log --oneline origin/<type>/<task>..<type>/<task>   # unpushed commits
+gh pr view <url> --json state,headRefOid --jq '.state + " " + .headRefOid'   # MERGED, CLOSED or OPEN; <head> = its last pushed commit
 ```
 
-If `origin/<type>/<task>` does not exist (never pushed), list `upstream/main..<type>/<task>` instead. For each URL in `prs:`: `gh pr view <url> --json state --jq .state` (MERGED, CLOSED or OPEN).
+For each of our worktrees: every path in `worktrees:` under `<craft-home>/work/`, plus `<craft-home>/work/<task>/<repo>` for each repo in `repos:` if it exists (`worktrees:` may be missing or empty). `<repo>` = its last part; `<head>` = from that repo's newest PR in `prs:`.
 
-Show the user the status output, the unpushed commits, the PR states, and that `<craft-home>/work/<task>` (TASK.md and `notes/`) will be deleted. Ask for confirmation.
+```sh
+git -C "<craft-home>/work/<task>/<repo>" status --short --ignored          # dirty unless empty or only `!!` lines
+git -C "<craft-home>/work/<task>/<repo>" log --oneline "<head>..HEAD"        # unpushed commits
+```
 
-- Dirty worktree: stop, tell the user, keep the task folder. Never `--force` without the user's OK.
-- Unpushed commits: stop and ask separately, listing them. Only then delete that branch.
+- `log` fails (`<head>` not present locally): `git -C "<craft-home>/repos/<repo>" fetch upstream "pull/<n>/head"` (`<n>` = the PR number) and retry. Still failing: tell the user the unpushed commits are unknown and treat them as unpushed.
+- No PR for that repo: use `origin/<type>/<task>` as `<head>`, or `upstream/main` if it doesn't exist (never pushed).
+- `!!` lines are ignored files (e.g. a local `.env`) that `worktree remove` deletes too: name them to the user. `target` is the build link, removed by `cargo.sh clean` below.
 
-Remove each worktree, one repo at a time. Stop at the first failure:
+Show the user the status output, the unpushed commits, the PR states, and whether `<craft-home>/work/<task>` (TASK.md and `notes/`) will be deleted. Ask for confirmation.
+
+- Dirty worktree: don't remove it, tell the user, keep the task folder. Never `--force` without the user's OK.
+- Unpushed or unknown commits: stop and ask separately, listing them. Only then delete that branch.
+
+Remove the worktree only for a repo whose PRs are all MERGED or CLOSED, or that has no PR; a repo with any OPEN PR keeps its worktree and branch (list it as the blocker in `## Next`). One repo at a time; stop at the first failure:
 
 ```sh
 (cd "<craft-home>/work/<task>/<repo>" && "<craft-home>/scripts/cargo.sh" clean) || true   # mbx clean, before `worktree remove`; keeps the shared store
-git -C <craft-home>/repos/<repo> worktree remove <craft-home>/work/<task>/<repo>
+git -C "<craft-home>/repos/<repo>" worktree remove "<craft-home>/work/<task>/<repo>"
 ```
 
-Then, per repo with no unpushed commits (or with the user's separate OK), delete the branch. Only after its worktree is removed:
+The shared store stays in the cache, so the next task on that app reuses it (Build cache). Then, per repo with no unpushed commits (or with the user's separate OK), delete the branch. Only after its worktree is removed:
 
 ```sh
-git -C <craft-home>/repos/<repo> branch -D <type>/<task>   # -d fails after squash merges
+git -C "<craft-home>/repos/<repo>" branch -D "<type>/<task>"   # -d fails after squash merges
 ```
 
-Delete the task folder only if every path in `worktrees:` is gone and every PR in `prs:` is MERGED or CLOSED:
+Delete the task folder only if every PR in `prs:` is MERGED or CLOSED and nothing but `TASK.md` and `notes/` is left in it (`ls -A "<craft-home>/work/<task>"`):
 
 ```sh
-rm -r <craft-home>/work/<task>                             # includes TASK.md and notes/
+rm -r "<craft-home>/work/<task>"   # includes TASK.md and notes/
 ```
 
 Otherwise keep the folder: remove the gone paths from `worktrees:` in TASK.md and write the blocker in `## Next`.
 
-Only for worktrees under `<craft-home>/work/`; see "Worktrees made by another tool". The shared store stays in the cache, so the next task on that app reuses it (Build cache).
-
-Optionally delete the remote branch: `git -C <craft-home>/repos/<repo> push origin --delete <type>/<task>` (confirm first).
+Optionally, for a MERGED or CLOSED PR only (deleting an open PR's branch closes it), delete the remote branch: `git -C "<craft-home>/repos/<repo>" push origin --delete "<type>/<task>"` (confirm first).
 
 ## 6. Recovery
 
