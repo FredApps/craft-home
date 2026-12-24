@@ -37,12 +37,15 @@ load() {
   case "$failing" in ""|*[!0-9]*) failing= ;; esac
   case "$warned" in ""|*[!0-9]*) warned=0 ;; esac
 }
-save() { printf 'checked=%s\ndeclined=%s\nfailing=%s\nwarned=%s\n' "$checked" "$declined" "$failing" "$warned" > "$state" 2>/dev/null; }
+# Write a temp file and move it over the state, so a reader never sees half a file.
+save() {
+  { printf 'checked=%s\ndeclined=%s\nfailing=%s\nwarned=%s\n' "$checked" "$declined" "$failing" "$warned" > "$state.$$" &&
+    mv -f "$state.$$" "$state"; } 2>/dev/null || rm -f "$state.$$" 2>/dev/null
+}
 load
 head=$(git -C "$root" rev-parse -q --verify origin/main 2>/dev/null)
 
 if [ "${1:-}" = "--decline" ]; then
-  load
   declined=$head
   save
   exit 0
@@ -59,10 +62,13 @@ if [ "${1:-}" = "--force" ] || [ $((now - checked)) -ge 86400 ]; then
     git -C "$root" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 \
     fetch -q origin main </dev/null >/dev/null 2>&1 &
   f=$!
-  ( sleep 10; kill "$f" 2>/dev/null ) >/dev/null 2>&1 &
-  w=$!
+  # It polls each second, so it ends within a second of the fetch.
+  ( i=0
+    while kill -0 "$f" 2>/dev/null; do
+      [ "$i" -ge 10 ] && { kill "$f"; break; }
+      sleep 1; i=$((i + 1))
+    done ) >/dev/null 2>&1 &
   if wait "$f" 2>/dev/null; then ok=1; else ok=; fi
-  kill "$w" 2>/dev/null
   load
   if [ -n "$ok" ]; then
     checked=$now
@@ -76,11 +82,11 @@ fi
 
 # Fetches failing for a week: say so, at most once a day, so the user learns
 # why craft-home is stale. Clears itself when a fetch works again.
-base=$checked
-[ "$base" -gt 0 ] || base=$failing
-if [ -n "$failing" ] && [ $((now - base)) -ge 604800 ] && [ $((now - warned)) -ge 86400 ]; then
+if [ -n "$failing" ] && [ $((now - failing)) -ge 604800 ] && [ $((now - warned)) -ge 86400 ]; then
+  base=$checked
+  [ "$base" -gt 0 ] || base=$failing
   d=$(date -d "@$base" +%Y-%m-%d 2>/dev/null || date -r "$base" +%Y-%m-%d 2>/dev/null)
-  echo "craft-home could not check for updates since $d; run \`git -C $root fetch origin main\` to see why."
+  echo "craft-home could not check for updates since $d; run \`git -C \"$root\" fetch origin main\` to see why."
   load
   warned=$now
   save
