@@ -71,11 +71,11 @@ git remote get-url upstream
 | Not inside an app repo: not a git repo, or no `upstream` remote, e.g. the craft-home root (there `git remote get-url upstream` failing is expected) | Create our worktree per §2 |
 | Inside the main clone `<craft-home>/repos/<repo>` (git-dir == common-dir) | Don't edit it; create our worktree per §2 |
 | Inside any other main clone (git-dir == common-dir), e.g. the user's own clone outside `repos/`, even with `upstream` = storytold | Don't edit it; create our worktree per §2 from craft-home's clone |
-| Inside a linked worktree whose `upstream` is `storytold/<repo>`, anywhere on disk | Adopt it |
+| Inside a linked worktree whose `upstream` is exactly `storytold/<repo>` (whole URL, as in craft-start step 3), anywhere on disk | Adopt it |
 
 Adopt:
 - `git remote -v`: `origin` = user's fork, `upstream` = storytold (AGENTS.md rule 2). Then `git fetch upstream`.
-- Check for an open PR first (§4). If one is open, do not update the branch: tell the user it is behind `upstream/main`. Merge only when a reviewer or maintainer asks, or to resolve a conflict they asked to fix (standards rule 37).
+- Check for an open PR first (§4; on a detached HEAD, switch to a branch per §3 first). If one is open, do not update the branch: tell the user it is behind `upstream/main`. Merge only when a reviewer or maintainer asks, or to resolve a conflict they asked to fix (`standards/app-agents.md` rule 37; commands in §4).
 - No own commits (`git log upstream/main..HEAD` empty): `git merge --ff-only upstream/main`; if it fails, stop and tell the user.
 - Own commits, no PR open: `git rebase upstream/main`; if the branch was already pushed, the next push needs `--force-with-lease` (confirm with the user, §4).
 - Keep the tool's branch name; renaming can break the tool. Add the absolute worktree path to TASK.md `worktrees:`.
@@ -100,22 +100,33 @@ Add only files that belong to the change, by name. Never add `.env` or other sec
 
 ## 4. Update a branch
 
-Before any rebase, merge or force-push, check for an open PR live, not from TASK.md (`<user>` from §1):
+`<worktree>` is the path from TASK.md `worktrees:` (when adopting, the current worktree); `<branch>` is `git -C "<worktree>" branch --show-current`. If that prints nothing (detached HEAD), switch to a branch per §3 first; never run the check below with an empty `<branch>`.
+
+Before any rebase, merge or force-push of the task branch, check for an open PR live, not from TASK.md (`<user>` from §1):
 
 ```sh
-gh pr list --repo storytold/<repo> --head <branch> --state open --json number,url,headRepositoryOwner
+gh pr list --repo storytold/<repo> --head "<branch>" --state open --limit 1000 --json number,url,headRepositoryOwner
 ```
 
-`--head` takes the branch name alone; `<user>:<branch>` matches nothing. Show the result to the user. A hit whose `headRepositoryOwner.login` is `<user>` means a PR is open, whatever TASK.md `prs:` says (it may be empty: the PR was opened in the GitHub UI, or the TASK.md update was lost).
+`--head` takes the branch name alone; `<user>:<branch>` matches nothing. `--limit 1000`: the default 30 can hide the user's PR behind other forks' PRs from a branch of the same name. Don't add `--author`: it switches gh to the search API, which lags behind new PRs and prints `[]` for a wrong repo name. Show the result to the user. A hit whose `headRepositoryOwner.login` is `<user>` means a PR is open, whatever TASK.md `prs:` says (it may be empty: the PR was opened in the GitHub UI, or the TASK.md update was lost).
+
+No PR open prints `[]` and exits 0. If the command fails (network, auth, rate limit), that is not "no PR open": stop, tell the user, and don't rebase, merge or force-push. Never add `|| true` to it: unlike other expected failures (AGENTS.md), this one must surface.
 
 No PR open:
 
 ```sh
-git -C <craft-home>/work/<task>/<repo> fetch upstream
-git -C <craft-home>/work/<task>/<repo> rebase upstream/main
+git -C "<worktree>" fetch upstream
+git -C "<worktree>" rebase upstream/main
 ```
 
-PR open: do not rebase, force-push or merge `upstream/main` into the branch. Tell the user it is behind main. Merge only when a reviewer or maintainer asks (standards rule 37), or to resolve a conflict they asked to fix.
+PR open: do not rebase, force-push or merge `upstream/main` into the branch. Tell the user it is behind main. Merge only when a reviewer or maintainer asks (`standards/app-agents.md` rule 37), or to resolve a conflict they asked to fix:
+
+```sh
+git -C "<worktree>" fetch upstream
+git -C "<worktree>" merge upstream/main
+```
+
+Then push per §3 after the user confirms (AGENTS.md rule 1); never with `--force-with-lease`.
 
 Before a rebase of an already pushed branch with no PR, push needs `--force-with-lease`; confirm with the user.
 
