@@ -88,13 +88,29 @@ Cleanup: never remove or move a worktree you didn't create (path outside `<craft
 
 ```sh
 cd <worktree>                      # path from TASK.md worktrees:
-git remote get-url origin          # must be <user>/<fork>: stop rule below
+git remote get-url --push origin   # fork check below
 git status --short                 # review every file first
 git add <paths> && git commit -m "<message>"
 git push -u origin "$(git branch --show-current)"   # our <type>/<task>, or the tool's branch
 ```
 
-Stop rule, before every push (a public action, AGENTS.md rule 1): show the user the literal `origin` URL and the branch. Stop and do not push if `origin` is `storytold/*` or not the user's fork (§1). Fix the remote (§6) only with the user's OK.
+Fork check, before every push (a public action, AGENTS.md rule 1); on any error or mismatch, stop and do not push:
+- `<user>` = `gh api user --jq .login`; if it errors or prints nothing, stop (never compare against an empty login).
+- The push URL, `git remote get-url --push --all origin` (it applies `pushurl` and `pushInsteadOf`), must be one line and exactly `https://github.com/<owner>/<name>`, `git@github.com:<owner>/<name>` or `ssh://git@github.com/<owner>/<name>`, with or without `.git`.
+- `gh repo view <owner>/<name> --json owner,parent --jq '"\(.owner.login) \(.parent.owner.login)/\(.parent.name)"'` (`<name>` without `.git`) must print `<user>` (case-insensitive) and `storytold/<repo>`.
+
+Show the user the literal push URL and the branch. Fix the remote (§6) only with the user's OK.
+
+Secret scan, over the commits after `<base>` (`upstream/main` for a PR, `origin/<branch>` for fix commits) and any extra `<files>`, run as one block. It checks every commit, so a secret added and later removed is still caught (it would be pushed). It prints file names only; never show the matching lines. On any hit, stop and ask the user; check that each new or binary file belongs:
+
+```sh
+P1='BEGIN [A-Z ]*PRIVATE KEY|ghp_|gho_|github_pat_|AKIA[0-9A-Z]{16}|xox[bp]-|(^|[^a-z0-9])sk-[a-z0-9_-]{20,}'
+P2="(^|[^a-z])(api_?key|secret|token|passw)[a-z_]*[\"']?[[:space:]]*[:=][[:space:]]*([\"'][^\"'[:space:]]{12,}|[a-z0-9_/+=-]{16,}([^a-z0-9_/+=.(<-]|\$))"
+git log --format= --name-only -i -E -G"$P1|$P2" <base>..HEAD   # an error (e.g. unknown <base>) means stop
+grep -liE -e "$P1" -e "$P2" <files>                  # only if there are extra <files>
+git diff --name-only --diff-filter=A <base>...HEAD   # new files
+git diff --numstat <base>...HEAD | grep '^-' || true # binary files
+```
 
 If `git branch --show-current` prints nothing (a tool's worktree on a detached HEAD), first `git switch -c <type>/<task>` and tell the user.
 

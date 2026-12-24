@@ -8,7 +8,7 @@ On Windows, run `<craft-home>/scripts/*.sh` with Git Bash: `sh <script>` in Git 
 ## Hard rules
 
 1. Before any public action (fork, claim comment, push, opening a PR), show exactly what will happen and wait for the user's confirmation.
-2. `origin` is the user's fork, `upstream` is `storytold/<repo>`. Check `git remote -v` before pushing. Push only to `origin`. Never force-push a branch with an open PR unless the user says so.
+2. `origin` is the user's fork, `upstream` is `storytold/<repo>`. Before pushing, run the fork check (`<craft-home>/docs/workflow.md` §3). Push only to `origin`. Never force-push a branch with an open PR unless the user says so.
 3. Never edit `<craft-home>/repos/<repo>`. All changes happen in a worktree: our own at `<craft-home>/work/<task>/<repo>`, or one a tool (harness) created (`<craft-home>/docs/workflow.md`, Worktrees made by another tool). Branches come from the latest `upstream/main`. Our branch names: `<type>/<task>` (e.g. `feat/brush-smoothing`); a tool's branch keeps its name.
 4. One topic per task and per PR. Before creating a task, check `<craft-home>/work/` for an existing one on the same topic.
 5. Keep `<craft-home>/work/<task>/TASK.md` current after every step and before the session ends. A new session must be able to continue from it alone. Before each write, re-read TASK.md and edit only the fields your step owns. If it changed since you read it, merge your change into it; never replace it from an older copy (another session may have set `prs:` or `status:`).
