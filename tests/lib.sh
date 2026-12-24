@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Helpers for the smoke tests. Sourced by test-*.sh, not run on its own.
 # Tests copy the scripts into a temp folder and run them there, with stubs on
 # PATH and a temp HOME. Nothing touches the real HOME or any real repository.
