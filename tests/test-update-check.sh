@@ -2,7 +2,7 @@
 # Smoke tests for scripts/update-check.sh: throttle, decline and offline states.
 # Uses a local bare repo as origin, so no network is needed.
 dir=$(cd "$(dirname "$0")" && pwd -P)
-# shellcheck source=lib.sh
+# shellcheck source=tests/lib.sh
 . "$dir/lib.sh"
 REPO=$(cd "$dir/.." && pwd -P)
 T=$(mktemp -d)

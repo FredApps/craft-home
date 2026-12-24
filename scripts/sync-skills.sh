@@ -48,7 +48,7 @@ for d in "$root/.claude/skills" "$root/.agents/skills"; do
     diff -r "$s" "$d/$n" >/dev/null 2>&1 && continue
     rm -rf "$tmp"
     cp -R "$s" "$tmp"
-    rm -rf "$d/$n"
+    rm -rf "${d:?}/${n:?}"
     mv "$tmp" "$d/$n"
   done
 done

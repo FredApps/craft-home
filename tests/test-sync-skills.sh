@@ -1,7 +1,7 @@
 #!/bin/sh
 # Smoke tests for scripts/sync-skills.sh.
 dir=$(cd "$(dirname "$0")" && pwd -P)
-# shellcheck source=lib.sh
+# shellcheck source=tests/lib.sh
 . "$dir/lib.sh"
 REPO=$(cd "$dir/.." && pwd -P)
 T=$(mktemp -d)
@@ -28,7 +28,7 @@ done
 touch -t 200001010000 "$copy/SKILL.md"
 ref=$T/ref; : > "$ref"
 run_sync >/dev/null 2>&1
-check "second run leaves up-to-date copies alone" [ -z "$(find "$copy/SKILL.md" -newer "$ref")" ]
+check "second run leaves up-to-date copies alone" sh -c '[ -f "$1" ] && [ -z "$(find "$1" -newer "$2")" ]' _ "$copy/SKILL.md" "$ref"
 
 # A changed or stale copy is replaced with the skills/ version.
 echo stale > "$copy/SKILL.md"
@@ -49,7 +49,7 @@ check "removed craft-* copy deleted" [ ! -e "$root/.claude/skills/craft-removed"
 rm -rf "$root/.claude/skills"
 ln -s "$root/skills" "$root/.claude/skills"
 run_sync >/dev/null 2>&1
-check "old symlink replaced by a real folder" [ -d "$root/.claude/skills" ] && [ ! -L "$root/.claude/skills" ]
+check "old symlink replaced by a real folder" sh -c '[ -d "$1" ] && [ ! -L "$1" ]' _ "$root/.claude/skills"
 check "symlink target untouched" [ -f "$skill/SKILL.md" ]
 check "copies rebuilt after symlink" same_tree "$skill" "$copy"
 
